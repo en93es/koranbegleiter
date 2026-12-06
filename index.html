@@ -250,8 +250,8 @@ html.night body{background:#0B1024 url("sterne.svg") repeat}
 .night .fcard{background:#1A2142}
 .fh{font-weight:900;color:var(--ink);font-size:1.02rem;margin-bottom:8px}
 .far{font-family:"Scheherazade New",serif;font-size:1.55rem;line-height:2.05;color:var(--ink);text-align:right}
-.ftr{font-family:"Gentium Book Plus",serif;font-style:italic;color:var(--ink2);margin:6px 0 8px;line-height:1.45;font-size:.98rem}
-.fde{font-family:"Gentium Book Plus",serif;color:var(--ink);line-height:1.5;font-size:1.02rem}
+.ftr{font-family:"Gentium Book Plus",serif;font-style:italic;color:var(--ink2);margin:6px 0 8px;line-height:1.5;font-size:1.14rem}
+.fde{font-family:"Gentium Book Plus",serif;color:var(--ink);line-height:1.55;font-size:1.2rem}
 .fsrc a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
 .fsrc{font-size:.8rem;font-weight:700;color:var(--ink2);opacity:.85;margin-top:10px;line-height:1.4}
 .hon{font-family:"Scheherazade New",serif;font-size:1.25em;line-height:1}
@@ -588,7 +588,7 @@ function salatCard(g,i){ const c=(v,l,cls)=>`<div class="rk ${cls}${v?'':' no'}"
   <div class="rks">${c(g.r[0],'Sunna<br>davor','su')}${c(g.r[1],'Farḍ<br>(Pflicht)','fa')}${c(g.r[2],'Sunna<br>danach','su')}${g.w?c(g.w,'Witr<br>(wāǧib)','wi'):''}</div></div>`; }
 const TABS=[['learn','📖 Koranlernen'],['fadl','🌟 Vorzüge des Korans'],['ilm','🕌 Islamwissen'],['sira','❓ Sīra-Quiz']];
 function tabsBar(){ return `<div class="htabs">${TABS.map(([k,l])=>`<button class="htab ${homeTab===k?'on':''}" data-tab="${k}">${l}</button>`).join('')}</div>`; }
-function fadlCard(h){ const op=h.s.filter(n=>sura(n)); return `<div class="fcard"><div class="fh">${h.t}</div><div class="far" dir="rtl" lang="ar">${h.ar}</div><div class="ftr">${h.tr}</div><div class="fde">${h.de}</div><div class="fsrc">Überliefert von ${h.n.replace(/([\uFD40-\uFD4F])/g,'<span class="hon">$1</span>')} · ${h.q.map(([t,u])=>u?`<a href="${u}" target="_blank" rel="noopener">${t}</a>`:t).join('; ')}</div>${op.length?`<div class="fops">${op.map(n=>`<button class="fop" data-s="${n}">▶ ${sura(n).dmg} lernen</button>`).join('')}</div>`:''}</div>`; }
+function fadlCard(h){ const op=h.s.filter(n=>sura(n)); return `<div class="fcard"><div class="fh">${h.t}</div><div class="far" dir="rtl" lang="ar">${h.ar}</div><div class="ftr">${h.tr.replace(/-/g,"\u2011")}</div><div class="fde">${h.de}</div><div class="fsrc">Überliefert von ${h.n.replace(/([\uFD40-\uFD4F])/g,'<span class="hon">$1</span>')} · ${h.q.map(([t,u])=>u?`<a href="${u}" target="_blank" rel="noopener">${t}</a>`:t).join('; ')}</div>${op.length?`<div class="fops">${op.map(n=>`<button class="fop" data-s="${n}">▶ ${sura(n).dmg} lernen</button>`).join('')}</div>`:''}</div>`; }
 function homeOther(){
   const top=`<div class="topbar"><div style="display:flex;align-items:center;gap:8px;min-width:0"><button class="pav" id="pBtn" aria-label="Persönliche Einstellungen">${esc(childName().charAt(0).toUpperCase())}</button><div class="appname" style="margin:0">${esc(appName())}</div></div>${themeBtn()}</div>`;
   let body='';
