@@ -818,7 +818,7 @@ function sfx(k){ if(muted) return; const N={ok:[[784,0,.09],[988,.09,.09],[1319,
 let stepN=0; function stepSnd(){ if(muted) return; if(++stepN%2) tone(180,0,.025,'triangle',.04); }
 const MEL=[62,63,66,67,69,67,66,63, 62,63,66,67,69,70,69,67, 69,67,66,67,66,63,62,0, 66,67,69,70,72,70,69,67, 69,67,66,63,66,63,62,0];
 const BAS=[38,0,45,0,38,0,45,0];
-function music(on){ if(mus){ clearInterval(mus); mus=null; } if(!on||muted) return; let i=0; const b=.22;
+function music(on){ if(mus){ clearInterval(mus); mus=null; } return; if(!on||muted) return; let i=0; const b=.22;
   const play=()=>{ const n=MEL[i%MEL.length]; if(n) tone(440*Math.pow(2,(n-69)/12),0,b*.95,'triangle',.07); const bn=BAS[i%BAS.length]; if(bn) tone(440*Math.pow(2,(bn-69)/12),0,b*1.8,'triangle',.08); i++; };
   play(); mus=setInterval(play,b*1000); }
 // ---- Dialoge & Quiz ----
