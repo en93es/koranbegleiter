@@ -333,6 +333,31 @@ html.night body{background:#0B1024 url("sterne.svg") repeat}
 .rl{font-size:.72rem;font-weight:800;line-height:1.15;opacity:.9}
 .snote{font-size:.85rem;font-weight:700;color:var(--ink2);line-height:1.5;margin:8px 4px}
 .wip.sm{padding:14px}
+.itiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.itile{background:var(--card,#fff);border:0;border-radius:20px;padding:20px 10px 16px;box-shadow:0 2px 10px rgba(0,0,0,.06);font-family:inherit;color:var(--ink);cursor:pointer;text-align:center}
+.night .itile{background:#1A2142}
+.iti{font-size:2.4rem}.itt{font-weight:900;font-size:1.12rem;margin-top:6px}.its{font-family:"Gentium Book Plus",serif;font-style:italic;color:var(--ink2);font-size:1rem}.itp{font-size:.8rem;font-weight:800;color:var(--accent);margin-top:8px}
+.iback{border:0;background:none;font:inherit;font-weight:900;color:var(--accent);font-size:1rem;padding:8px 2px;cursor:pointer}
+.ihead{margin:4px 0 6px}.iht{font-weight:900;font-size:1.25rem;color:var(--ink);margin:4px 4px 8px}
+.ipb{height:10px;border-radius:10px;background:rgba(0,0,0,.08);overflow:hidden;margin:6px 4px 4px}.night .ipb{background:#2A3360}.ipb i{display:block;height:100%;background:#1D9E75;border-radius:10px}
+.ipn,.iprog{font-size:.82rem;font-weight:800;color:var(--ink2);margin:0 4px}
+.icard{border:2px solid transparent}.icard.dn{border-color:#1D9E75}
+.ihr{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ift{font-weight:900;font-size:1.15rem;color:var(--ink);line-height:1.3}
+.icard .ftr{margin:2px 0 0;font-size:1.05rem}
+.ihr>div:first-child{flex:1;min-width:0}.iar{font-family:"Scheherazade New",serif;font-size:1.6rem;line-height:1.6;color:var(--accent);max-width:48%;text-align:right}
+.ide{font-size:1.2rem;margin-top:8px}
+.iv{margin-top:10px;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.04);display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:.85rem;font-weight:700;color:var(--ink2)}
+.night .iv{background:rgba(255,255,255,.06)}
+.ivar{font-family:"Scheherazade New",serif;font-size:1.35rem;color:var(--ink);flex:1 1 100%;text-align:right;line-height:1.9}
+.iv a{color:inherit}
+.ifoot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}.ifoot .fsrc{margin:0}
+.ick{border:2px solid #1D9E75;background:none;color:#1D9E75;border-radius:999px;padding:7px 14px;font:inherit;font-weight:900;font-size:.9rem;white-space:nowrap;cursor:pointer}
+.ick.on{background:#1D9E75;color:#fff}
+.inum{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:.85rem;margin-right:8px;vertical-align:2px}
+.ili{margin:8px 0 0 0;padding-left:20px;font-family:"Gentium Book Plus",serif;font-size:1.1rem;line-height:1.55;color:var(--ink)}
+.iop{cursor:pointer}.igo{font-weight:900;color:var(--accent)}
+
 .pksh{font-weight:900;color:var(--ink);margin:6px 0 0;min-height:44px;display:flex;align-items:center;text-align:left}.pkrr{margin-left:10px;font-weight:700}.pkin{margin-top:6px}.pkhint{font-size:.82rem;opacity:.75;margin:8px 2px 2px;line-height:1.35}button.pkdl{border:0;font-family:inherit;cursor:pointer}button.pkdl:disabled{opacity:.6}#status .pkdl{display:block;margin:8px auto 0}#status .pkrow .pkdl{display:inline-block;margin:0}#status .pkin{text-align:left}.pkrow>span:first-child{text-align:left}.night .pkok{color:#7FD6C2}
 .pav{width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;font-weight:900;font-size:1.1rem;display:grid;place-items:center;flex:none}
 .night .pav{color:#0B1024}
@@ -685,8 +710,8 @@ function ptBox(){
 }
 function ptAsk(){
   if(!navigator.geolocation){ ptMsg='Dein Gerät kann den Standort nicht bestimmen.'; return homeOther(); }
-  ptMsg=''; ptBusy=true; navigator.geolocation.getCurrentPosition(p=>{ ptBusy=false; ptPos={lat:p.coords.latitude,lon:p.coords.longitude}; ptCalc(); if(homeTab==='ilm'&&app.dataset.view==='home') homeOther(); },
-    e=>{ ptBusy=false; ptPos=null; ptRes=null; ptMsg=e.code===1?'Für die Gebetszeiten brauche ich deinen genauen Standort. Bitte erlaube den Zugriff (in den Browser-Einstellungen, falls du ihn abgelehnt hast).':'Der Standort konnte gerade nicht bestimmt werden.'; if(homeTab==='ilm'&&app.dataset.view==='home') homeOther(); },
+  ptMsg=''; ptBusy=true; navigator.geolocation.getCurrentPosition(p=>{ ptBusy=false; ptPos={lat:p.coords.latitude,lon:p.coords.longitude}; ptCalc(); if(homeTab==='ilm'&&ilmSub==='pr'&&app.dataset.view==='home') homeOther(); },
+    e=>{ ptBusy=false; ptPos=null; ptRes=null; ptMsg=e.code===1?'Für die Gebetszeiten brauche ich deinen genauen Standort. Bitte erlaube den Zugriff (in den Browser-Einstellungen, falls du ihn abgelehnt hast).':'Der Standort konnte gerade nicht bestimmt werden.'; if(homeTab==='ilm'&&ilmSub==='pr'&&app.dataset.view==='home') homeOther(); },
     {enableHighAccuracy:true,maximumAge:0,timeout:20000});
 }
 function salatCard(g,i){ const c=(v,l,cls)=>`<div class="rk ${cls}${v?'':' no'}"><div class="rn">${v?(Array.isArray(v)?v[0]:v):'–'}${Array.isArray(v)&&v[1]?'<sup>*</sup>':''}</div><div class="rl">${l}</div></div>`;
@@ -947,11 +972,64 @@ return {open,close,stats,halt,dbg:()=>({cam,scn,x:me&&me.x,y:me&&me.y})};
 const TABS=[['learn','📖 Koranlernen'],['fadl','🌟 Vorzüge des Korans'],['ilm','🕌 Islamwissen'],['sira','❓ Sīra-Quiz']];
 function tabsBar(){ return `<div class="htabs">${TABS.map(([k,l])=>`<button class="htab ${homeTab===k?'on':''}" data-tab="${k}">${l}</button>`).join('')}</div>`; }
 function fadlCard(h){ const op=h.s.filter(n=>sura(n)); return `<div class="fcard"><div class="fh">${h.t}</div><div class="far" dir="rtl" lang="ar">${h.ar}</div><div class="ftr">${h.tr.replace(/-/g,"\u2011")}</div><div class="fde">${h.de}</div><div class="fsrc">Überliefert von ${h.n.replace(/([\uFD40-\uFD4F])/g,'<span class="hon">$1</span>')} · ${h.q.map(([t,u])=>u?`<a href="${u}" target="_blank" rel="noopener">${t}</a>`:t).join('; ')}</div>${op.length?`<div class="fops">${op.map(n=>`<button class="fop" data-s="${n}">▶ ${sura(n).dmg} lernen</button>`).join('')}</div>`:''}</div>`; }
+// ---- Islamwissen: Glaubenslehre ----
+const MY='https://app.turath.io/book/14249?page=', MYN='Mayyāra, ad-Durr aṯ-ṯamīn';
+const QU=(s,a)=>[`Sure ${s}:${a}`,`https://quran.com/${s}/${a}`];
+const SIFAT=[
+ {g:'Allah existiert',gi:'Das Wichtigste zuerst.',it:[
+  {k:'wujud',ar:'الوُجُود',tr:'al-wuǧūd',t:'Allah existiert.',d:'Alles, was du siehst – den Himmel, die Erde, die Menschen und die Tiere –, hat Allah erschaffen. Ohne Ihn gäbe es nichts davon.',v:'أَفِي اللَّهِ شَكٌّ فَاطِرِ السَّمَاوَاتِ وَالْأَرْضِ',q:QU(14,10),s:[MYN+', S.\u00a034',MY+30]}]},
+ {g:'Wovon Allah frei ist',gi:'Diese fünf sagen uns, was Allah nicht ist.',it:[
+  {k:'qidam',ar:'القِدَم',tr:'al-qidam',t:'Allah hat keinen Anfang.',d:'Alles andere hat irgendwann angefangen zu existieren. Allah war schon immer da.',v:'هُوَ الْأَوَّلُ',q:QU(57,3),s:[MYN+', S.\u00a034',MY+30]},
+  {k:'baqa',ar:'البَقَاء',tr:'al-baqāʾ',t:'Allah hat kein Ende.',d:'Alles andere kann vergehen. Allah bleibt für immer.',v:'وَيَبْقَىٰ وَجْهُ رَبِّكَ ذُو الْجَلَالِ وَالْإِكْرَامِ',q:QU(55,27),s:[MYN+', S.\u00a034',MY+30]},
+  {k:'mukhalafa',ar:'المُخَالَفَةُ لِلْحَوَادِث',tr:'al-muḫālafa li l-ḥawādiṯ',t:'Allah ist keinem Geschöpf ähnlich.',d:'Allah ist nicht wie ein Mensch, ein Tier oder irgendetwas, das wir kennen oder uns vorstellen können.',v:'لَيْسَ كَمِثْلِهِ شَيْءٌ',q:QU(42,11),s:[MYN+', S.\u00a035',MY+31]},
+  {k:'qiyam',ar:'القِيَامُ بِالنَّفْس',tr:'al-qiyām bi n-nafs',t:'Allah braucht nichts und niemanden.',d:'Wir brauchen Essen, Schlaf und Hilfe. Allah braucht nichts – aber alles braucht Allah.',v:'وَاللَّهُ هُوَ الْغَنِيُّ الْحَمِيدُ',q:QU(35,15),s:[MYN+', S.\u00a035',MY+31]},
+  {k:'wahdaniyya',ar:'الوَحْدَانِيَّة',tr:'al-waḥdāniyya',t:'Allah ist einer, ohne Partner.',d:'Es gibt keinen zweiten Gott. Allah allein erschafft alles und hat niemanden, der Ihm gleicht.',v:'قُلْ هُوَ اللَّهُ أَحَدٌ',q:QU(112,1),s:[MYN+', S.\u00a035',MY+31]}]},
+ {g:'Die Eigenschaften Allahs',gi:'Diese sieben sind die Eigenschaften Allahs.',it:[
+  {k:'qudra',ar:'القُدْرَة',tr:'al-qudra',t:'Allah ist allmächtig.',d:'Allah erschafft, was Er will, und nichts ist Ihm zu schwer.',v:'إِنَّ اللَّهَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ',q:QU(2,20),s:[MYN+', S.\u00a036',MY+32]},
+  {k:'irada',ar:'الإِرَادَة',tr:'al-irāda',t:'Allah will.',d:'Alles, was geschieht, geschieht so, wie Allah es will. Niemand kann Ihn zu etwas zwingen.',v:'وَرَبُّكَ يَخْلُقُ مَا يَشَاءُ وَيَخْتَارُ',q:QU(28,68),s:[MYN+', S.\u00a036',MY+32]},
+  {k:'ilm',ar:'العِلْم',tr:'al-ʿilm',t:'Allah weiß alles.',d:'Allah weiß, was war, was ist und was sein wird – sogar, was du gerade denkst.',v:'وَهُوَ بِكُلِّ شَيْءٍ عَلِيمٌ',q:QU(2,29),s:[MYN+', S.\u00a038',MY+34]},
+  {k:'hayat',ar:'الحَيَاة',tr:'al-ḥayāh',t:'Allah ist lebendig.',d:'Allahs Leben ist nicht wie unseres: Es hat keinen Anfang und kein Ende, und Er stirbt niemals.',v:'وَتَوَكَّلْ عَلَى الْحَيِّ الَّذِي لَا يَمُوتُ',q:QU(25,58),s:[MYN+', S.\u00a039',MY+35]},
+  {k:'sam',ar:'السَّمْع',tr:'as-samʿ',t:'Allah hört alles.',d:'Allah hört jedes Bittgebet, auch das leiseste – aber nicht mit Ohren wie wir.',v:'وَاللَّهُ سَمِيعٌ عَلِيمٌ',q:QU(2,256),s:[MYN+', S.\u00a039',MY+35]},
+  {k:'basar',ar:'البَصَر',tr:'al-baṣar',t:'Allah sieht alles.',d:'Allah sieht alles, auch im Dunkeln – aber nicht mit Augen wie wir.',v:'وَاللَّهُ بَصِيرٌ بِمَا تَعْمَلُونَ',q:QU(49,18),s:[MYN+', S.\u00a039',MY+35]},
+  {k:'kalam',ar:'الكَلَام',tr:'al-kalām',t:'Allah spricht.',d:'Allahs Rede ist nicht wie unsere Sprache, ohne Buchstaben und Laute. Der Koran ist Allahs Rede.',v:'وَكَلَّمَ اللَّهُ مُوسَىٰ تَكْلِيمًا',q:QU(4,164),s:[MYN+', S.\u00a040',MY+36]}]}
+];
+const SIF_ALL=SIFAT.flatMap(g=>g.it);
+const MUS8=['Muslim, Nr. 8 (Ḥadīṯ Ǧibrīl)','https://app.turath.io/book/711?page=80'];
+const ARKAN=[
+ {k:'allah',ar:'الإِيمَانُ بِاللهِ',t:'Der Glaube an Allah',d:'Wir glauben, dass Allah existiert, einer ist und keinem Geschöpf ähnlich ist. Tippe hier, um zu lernen, was wir über Allah wissen.',open:1},
+ {k:'malaika',ar:'وَمَلَائِكَتِهِ',t:'Der Glaube an die Engel',d:'Engel sind Geschöpfe Allahs. Sie gehorchen Allah immer. Vier große Engel sind:',li:['Ǧibrīl ﵇ – brachte die Offenbarung zu den Propheten','Mīkāʾīl ﵇ – zuständig für Regen und Versorgung','Isrāfīl ﵇ – bläst am Ende der Welt in das Horn','ʿIzrāʾīl ﵇ – der Engel des Todes']},
+ {k:'kutub',ar:'وَكُتُبِهِ',t:'Der Glaube an die Bücher',d:'Allah hat Bücher zu Propheten herabgesandt. Vier davon kennen wir mit Namen:',li:['die Tora (at-Tawrāh) – zu Mūsā ﵇','die Psalmen (az-Zabūr) – zu Dāwūd ﵇','das Evangelium (al-Inǧīl) – zu ʿĪsā ﵇','der Koran (al-Qurʾān) – zu Muḥammad ﷺ']},
+ {k:'rusul',ar:'وَرُسُلِهِ',t:'Der Glaube an die Propheten',d:'Allah hat Propheten zu den Menschen geschickt, damit sie ihnen den Weg zu Ihm zeigen. Der erste war Ādam ﵇, der letzte ist unser Prophet Muḥammad ﷺ.'},
+ {k:'yawm',ar:'وَالْيَوْمِ الْآخِرِ',t:'Der Glaube an den Jüngsten Tag',d:'Eines Tages endet diese Welt. Dann macht Allah alle Menschen wieder lebendig, und jeder sieht, was er getan hat. Allah ist gerecht und barmherzig.'},
+ {k:'qadar',ar:'وَالْقَدَرِ خَيْرِهِ وَشَرِّهِ',t:'Der Glaube an die Bestimmung',d:'Alles, was geschieht, das Gute und das Schlechte, geschieht mit Allahs Wissen und Willen.'}
+];
+let ilmSub=null;
+const ilmSt=()=>store.get('ilm',{});
+function ilmTog(k){ const s=ilmSt(); if(s[k]) delete s[k]; else s[k]=1; store.set('ilm',s); }
+const sifN=()=>{ const s=ilmSt(); return SIF_ALL.filter(x=>s[x.k]).length; };
+const arkDone=k=>k==='allah'?sifN()===SIF_ALL.length:!!ilmSt()[k];
+const arkN=()=>ARKAN.filter(a=>arkDone(a.k)).length;
+const hg=s=>s.replace(/([﵀-﵏ﷺ])/g,'<span class="hon">$1</span>');
+const pbar=(n,m)=>`<div class="ipb"><i style="width:${Math.round(n/m*100)}%"></i></div><div class="ipn">${n} von ${m} gelernt</div>`;
+const chk=(k,on)=>`<button class="ick ${on?'on':''}" data-k="${k}">${on?'✓ Kann ich':'○ Kann ich'}</button>`;
+const back=(l,to)=>`<button class="iback" data-to="${to}">‹ ${l}</button>`;
+function ilmBody(){
+  if(ilmSub==='pr') return back('Islamwissen','')+`<div class="sect">Die 5 Gebete</div><div class="fintro">So heißen die fünf Pflichtgebete und so viele Rakʿas haben sie – nach der hanafitischen Rechtsschule.</div>${ptBox()}${SALAT.map(salatCard).join('')}<div class="snote">${ptRes?`<b>Gebetszeiten</b> berechnet nach der Methode von Harun Acaroğlu für deinen aktuellen Standort (ʿAṣr: erste Zeit, Schattenlänge 1×).${ptRes.art?' <sup>*</sup> Im Sommer verschwindet die Abendröte hier nicht ganz, darum ist die ʿIšāʾ-Zeit ersatzweise berechnet.':''} Der Standort wird nicht gespeichert.<br>`:''}<b>Sunna</b> = Rakʿas, die der Prophet <span class="hon">ﷺ</span> regelmäßig gebetet hat. <b>Farḍ</b> = Pflicht. <b>Witr</b> ist in der hanafitischen Rechtsschule wāǧib (verpflichtend) und wird nach dem Nachtgebet gebetet.<br><sup>*</sup> nicht betonte Sunna (<i>ġayr muʾakkada</i>): empfohlen, aber nicht so stark betont.</div><div class="wip sm"><div class="wd">🚧 Weitere Themen sind im Aufbau.</div></div>`;
+  const s=ilmSt();
+  if(ilmSub==='allah') return back('Glaubenslehre','aq')+`<div class="ihead"><div class="iht">Was wir über Allah wissen</div>${pbar(sifN(),SIF_ALL.length)}</div>`+SIFAT.map((g,gi)=>`<div class="sect">${gi+1}. ${g.g}</div><div class="fintro">${g.gi}</div>`+g.it.map(x=>`<div class="fcard icard ${s[x.k]?'dn':''}"><div class="ihr"><div><div class="ift">${x.t}</div><div class="ftr">${x.tr.replace(/-/g,"\u2011").replace(/ /g,"\u00a0")}</div></div><div class="iar" dir="rtl" lang="ar">${x.ar}</div></div><div class="fde ide">${x.d}</div><div class="iv"><span class="ivl">Im Koran:</span><span class="ivar" dir="rtl" lang="ar">${x.v}</span><a href="${x.q[1]}" target="_blank" rel="noopener">${x.q[0]}</a></div><div class="ifoot"><div class="fsrc">📜 <a href="${x.s[1]}" target="_blank" rel="noopener">${x.s[0]}</a></div>${chk(x.k,s[x.k])}</div></div>`).join('')).join('');
+  if(ilmSub==='aq') return back('Islamwissen','')+`<div class="ihead"><div class="iht">Die sechs Glaubensgrundsätze</div><div class="fintro">Jibrīl ﵇ fragte den Propheten <span class="hon">ﷺ</span>, was Glaube ist. Er antwortete: Dass du an Allah glaubst, an Seine Engel, Seine Bücher, Seine Gesandten, an den Jüngsten Tag und an die Bestimmung, das Gute und das Schlechte.</div>${pbar(arkN(),ARKAN.length)}<div class="fsrc">📜 <a href="${MUS8[1]}" target="_blank" rel="noopener">${MUS8[0]}</a></div></div>`.replace('Jibrīl ﵇',hg('Ǧibrīl ﵇'))+ARKAN.map((a,i)=>{ const dn=arkDone(a.k); return `<div class="fcard icard ${dn?'dn':''} ${a.open?'iop':''}" ${a.open?'data-open="allah"':''}><div class="ihr"><div><div class="ift"><span class="inum">${i+1}</span>${a.t}</div></div><div class="iar" dir="rtl" lang="ar">${a.ar}</div></div><div class="fde ide">${hg(a.d)}</div>${a.li?`<ul class="ili">${a.li.map(l=>`<li>${hg(l)}</li>`).join('')}</ul>`:''}<div class="ifoot">${a.open?`<div class="iprog">${sifN()} von ${SIF_ALL.length} gelernt</div><span class="igo">Öffnen ›</span>`:`<div></div>${chk(a.k,dn)}`}</div></div>`; }).join('');
+  return `<div class="itiles"><button class="itile" data-to="aq"><div class="iti">📘</div><div class="itt">Glaubenslehre</div><div class="its">ʿAqīda</div><div class="itp">${arkN()} von ${ARKAN.length} Grundsätzen</div></button><button class="itile" data-to="pr"><div class="iti">🕌</div><div class="itt">Glaubenspraxis</div><div class="its">Fiqh</div><div class="itp">Die 5 Gebete</div></button></div>`;
+}
+function ilmWire(){
+  app.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>{ ilmSub=b.dataset.to||null; if(ilmSub==='pr'){ ptPos=null; ptRes=null; ptMsg=''; } homeOther(); window.scrollTo(0,0); });
+  app.querySelectorAll('[data-open]').forEach(b=>b.onclick=e=>{ if(e.target.closest('a,button')) return; ilmSub=b.dataset.open; homeOther(); window.scrollTo(0,0); });
+  app.querySelectorAll('.ick').forEach(b=>b.onclick=e=>{ e.stopPropagation(); ilmTog(b.dataset.k); const y=window.scrollY; homeOther(); window.scrollTo(0,y); });
+}
 function homeOther(){
   const top=`<div class="topbar"><div style="display:flex;align-items:center;gap:8px;min-width:0"><button class="pav" id="pBtn" aria-label="Persönliche Einstellungen">${esc(childName().charAt(0).toUpperCase())}</button><div class="appname" style="margin:0">${esc(appName())}</div></div>${themeBtn()}</div>`;
   let body='';
   if(homeTab==='fadl') body=`<div class="fintro">Was der Prophet <span class="hon">ﷺ</span> über das Lernen und Lesen des Korans gesagt hat.</div><div class="sect">Erlernen und Lesen des Korans</div>${FADL.filter(h=>h.c==='l').map(fadlCard).join('')}<div class="sect">Suren und Verse</div>${FADL.filter(h=>h.c==='s').map(fadlCard).join('')}`;
-  else if(homeTab==='ilm') body=`<div class="sect">Die 5 Gebete</div><div class="fintro">So heißen die fünf Pflichtgebete und so viele Rakʿas haben sie – nach der hanafitischen Rechtsschule.</div>${ptBox()}${SALAT.map(salatCard).join('')}<div class="snote">${ptRes?`<b>Gebetszeiten</b> berechnet nach der Methode von Harun Acaroğlu für deinen aktuellen Standort (ʿAṣr: erste Zeit, Schattenlänge 1×).${ptRes.art?' <sup>*</sup> Im Sommer verschwindet die Abendröte hier nicht ganz, darum ist die ʿIšāʾ-Zeit ersatzweise berechnet.':''} Der Standort wird nicht gespeichert.<br>`:''}<b>Sunna</b> = Rakʿas, die der Prophet <span class="hon">ﷺ</span> regelmäßig gebetet hat. <b>Farḍ</b> = Pflicht. <b>Witr</b> ist in der hanafitischen Rechtsschule wāǧib (verpflichtend) und wird nach dem Nachtgebet gebetet.<br><sup>*</sup> nicht betonte Sunna (<i>ġayr muʾakkada</i>): empfohlen, aber nicht so stark betont.</div><div class="wip sm"><div class="wd">🚧 Weitere Themen sind im Aufbau.</div></div>`;
+  else if(homeTab==='ilm') body=ilmBody();
   else if(homeTab==='sira'){ const g=SG.stats(); body=`<div class="sqcard"><img class="sqimg" src="sira2/mekka.webp?v=4" alt=""><div class="sqt">Die Reise durch die Sīra</div><div class="sqd">Lauf mit deiner Figur zu den Scheichs. Jeder Scheich stellt dir 10 Fragen über das Leben des Propheten <span class="hon">ﷺ</span>. Mit 7 richtigen Antworten öffnet sich der Weg zur nächsten Station.</div><div class="sqst">${SIRA.map((s,i)=>`<div class="sqs ${g.done[i]?'dn':''} ${i===0||g.done[i-1]?'op':'lk'}" data-st="${i}"><div class="sqn">${i+1}</div><div class="sqm"><b>${s.t}</b><span>${s.st}</span></div><div class="sqr">${g.done[i]?'★'.repeat(g.best[i]>=10?3:g.best[i]>=9?2:1)+'☆'.repeat(3-(g.best[i]>=10?3:g.best[i]>=9?2:1)):(i===0||g.done[i-1]?'▶':'🔒')}</div></div>`).join('')}</div><div class="sqp">⭐ ${g.tot} Punkte</div><button class="sqgo" id="sqGo">▶ ${g.tot?'Weiterspielen':'Spiel starten'}</button><div class="sqmore">🚧 Weitere Stationen folgen bald.</div></div>`; }
   else body=`<div class="wip"><div class="wi">🚧</div><div class="wt">${homeTab==='ilm'?'Islamwissen':'Sīra-Quiz'}</div><div class="wd">Dieser Bereich ist noch im Aufbau.<br>${homeTab==='ilm'?'Hier kommt bald Grundwissen über den Islam.':'Hier kannst du bald dein Wissen über das Leben des Propheten <span class="hon">ﷺ</span> testen.'}</div></div>`;
   app.innerHTML = top + tabsBar() + body + `<div class="fbar"><button id="fbBtn">💬 Feedback</button><button id="imBtn">📄 Impressum</button></div>`;
@@ -960,11 +1038,12 @@ function homeOther(){
   app.querySelectorAll('.fop').forEach(b=>b.onclick=()=>{ location.hash='sure-'+b.dataset.s; });
   const sg=$('#sqGo'); if(sg) sg.onclick=()=>SG.open();
   app.querySelectorAll('.sqs.op').forEach(r=>r.onclick=()=>SG.open(+r.dataset.st));
+  if(homeTab==='ilm') ilmWire();
   const pg=$('#ptGo'); if(pg) pg.onclick=()=>{ ptRes=null; ptPos=null; ptMsg=''; homeOther(); };
-  if(homeTab==='ilm'&&!ptPos&&!ptMsg&&!ptBusy) ptAsk();
-  clearInterval(ptTimer); if(homeTab==='ilm'&&ptPos) ptTimer=setInterval(()=>{ if(homeTab!=='ilm'||app.dataset.view!=='home'){clearInterval(ptTimer);return;} const o=ptNext; ptCalc(); if(o!==ptNext) homeOther(); },60000);
+  if(homeTab==='ilm'&&ilmSub==='pr'&&!ptPos&&!ptMsg&&!ptBusy) ptAsk();
+  clearInterval(ptTimer); if(homeTab==='ilm'&&ilmSub==='pr'&&ptPos) ptTimer=setInterval(()=>{ if(homeTab!=='ilm'||ilmSub!=='pr'||app.dataset.view!=='home'){clearInterval(ptTimer);return;} const o=ptNext; ptCalc(); if(o!==ptNext) homeOther(); },60000);
 }
-function wireTabs(){ app.querySelectorAll('.htab').forEach(b=>b.onclick=()=>{ if(homeTab===b.dataset.tab) return; homeTab=b.dataset.tab; if(homeTab==='ilm'){ ptPos=null; ptRes=null; ptMsg=''; } showHome(); window.scrollTo(0,0); }); }
+function wireTabs(){ app.querySelectorAll('.htab').forEach(b=>b.onclick=()=>{ if(homeTab===b.dataset.tab) return; homeTab=b.dataset.tab; if(homeTab==='ilm'){ ilmSub=null; ptPos=null; ptRes=null; ptMsg=''; } showHome(); window.scrollTo(0,0); }); }
 function showHome(){
   if(app.dataset.view==='sira') SG.halt();
   stop(); cur=null; app.dataset.view='home'; updAwake();
