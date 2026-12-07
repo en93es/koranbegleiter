@@ -270,7 +270,7 @@ html.night body{background:#0B1024 url("sterne.svg") repeat}
 .sqm{flex:1;display:flex;flex-direction:column}.sqm b{color:var(--ink)}.sqm span{font-size:.82rem;font-weight:700;color:var(--ink2)}
 .sqr{color:#E0A419;font-size:1.1rem;font-weight:900}.sqp{font-weight:900;font-size:1.1rem;color:var(--ink);margin:10px 0}
 .sqgo{border:0;font-family:inherit;font-weight:900;font-size:1.15rem;padding:13px 26px;border-radius:999px;background:#D85A30;color:#fff;box-shadow:0 4px 0 #993C1D;cursor:pointer}
-.sqgo:active{transform:translateY(3px);box-shadow:0 1px 0 #993C1D}.sqcr{font-size:.7rem;color:var(--ink2);opacity:.6;margin-top:8px}.sqmore{font-weight:700;font-size:.85rem;color:var(--ink2);margin-top:12px}
+.sqgo:active{transform:translateY(3px);box-shadow:0 1px 0 #993C1D}.sqcr{font-size:.7rem;color:var(--ink2);opacity:.6;margin-top:8px}.sqs.op{cursor:pointer}.sqs.op:active{transform:scale(.98)}.sqs.lk{opacity:.65}.sqmore{font-weight:700;font-size:.85rem;color:var(--ink2);margin-top:12px}
 .sg{max-width:480px;margin:0 auto;user-select:none;-webkit-user-select:none}
 .sgtop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 8px;font-weight:900;color:var(--ink)}
 .sgtop button{border:0;background:var(--card);color:var(--ink);font-size:1.1rem;width:40px;height:40px;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.1);cursor:pointer}
@@ -308,7 +308,7 @@ html.night body{background:#0B1024 url("sterne.svg") repeat}
 .ptbox{background:linear-gradient(135deg,#1F6F68,#2C8C7F);color:#fff;border-radius:18px;padding:14px 16px;margin:10px 0;box-shadow:0 4px 14px rgba(31,111,104,.3)}
 .pth{font-weight:900;font-size:1.12rem}.ptd{font-weight:700;opacity:.9;font-size:.9rem;margin-top:2px}
 .ptl{font-weight:700;font-size:.85rem;margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.ptsr{font-weight:700;font-size:.9rem;margin-top:6px}.ptsr b{font-size:1rem}
+.ssr{margin:-4px 10px 12px;padding:8px 12px;border-left:3px solid #E0A419;font-weight:700;font-size:.92rem;color:var(--ink2)}.ssr b{color:var(--ink);font-size:1rem}.ptsr{font-weight:700;font-size:.9rem;margin-top:6px}.ptsr b{font-size:1rem}
 .ptm{font-weight:700;font-size:.95rem;margin-top:8px;line-height:1.45}
 .ptr,.ptb{border:0;font-family:inherit;font-weight:900;border-radius:999px;cursor:pointer;background:rgba(255,255,255,.22);color:#fff;padding:5px 10px;font-size:.8rem}
 .ptb{background:#fff;color:#1F6F68;padding:9px 14px;font-size:.92rem;margin-top:10px}
@@ -680,7 +680,7 @@ const hhmm=v=>{v=((v%1440)+1440)%1440;return String(Math.floor(v/60)).padStart(2
 function ptCalc(){ if(!ptPos) return; ptRes=PT.today(ptPos.lat,ptPos.lon); const n=new Date(),nm=n.getHours()*60+n.getMinutes(); ptNext=PTK.find(k=>ptRes[k]!=null&&ptRes[k]>nm)||'subh'; }
 function ptBox(){
   const deg=(v,a,b)=>Math.abs(v).toFixed(2).replace('.',',')+'° '+(v>=0?a:b);
-  if(ptRes) return `<div class="ptbox"><div class="pth">🕌 Gebetszeiten heute</div><div class="ptd">${new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div><div class="ptl">📍 ${deg(ptPos.lat,'N','S')} · ${deg(ptPos.lon,'O','W')} <button class="ptr" id="ptGo">↻ neu abfragen</button></div><div class="ptsr">🌄 Sonnenaufgang (Ende der Faǧr-Zeit): <b>${hhmm(ptRes.shuruq)}</b></div></div>`;
+  if(ptRes) return `<div class="ptbox"><div class="pth">🕌 Gebetszeiten heute</div><div class="ptd">${new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div><div class="ptl">📍 ${deg(ptPos.lat,'N','S')} · ${deg(ptPos.lon,'O','W')} <button class="ptr" id="ptGo">↻ neu abfragen</button></div></div>`;
   return `<div class="ptbox"><div class="pth">🕌 Gebetszeiten heute</div><div class="ptm">${ptMsg||'📍 Standort wird abgefragt …'}</div>${ptMsg?'<button class="ptb" id="ptGo">📍 Standort freigeben</button>':''}</div>`;
 }
 function ptAsk(){
@@ -691,8 +691,8 @@ function ptAsk(){
 }
 function salatCard(g,i){ const c=(v,l,cls)=>`<div class="rk ${cls}${v?'':' no'}"><div class="rn">${v?(Array.isArray(v)?v[0]:v):'–'}${Array.isArray(v)&&v[1]?'<sup>*</sup>':''}</div><div class="rl">${l}</div></div>`;
   const k=PTK[i],tv=ptRes&&ptRes[k]!=null?ptRes[k]:null;
-  return `<div class="scard${ptNext===k?' nx':''}" data-k="${k}"><div class="sh"><span class="si">${g.ic}</span><span class="snr">${i+1}</span><div class="sn"><div class="sde">${g.de}</div><div class="str">${g.tr}</div><div class="str">🇹🇷 ${g.tk}</div></div><div class="sar" dir="rtl" lang="ar">${g.ar}</div></div>${tv!=null?`<div class="stime"><span class="stl">${ptNext===k?'⏳ Als Nächstes':'🕒 Beginn'}</span><b>${hhmm(tv)}${k==='isha'&&ptRes.art?'<sup>*</sup>':''}</b></div>`:''}
-  <div class="rks">${c(g.r[0],'Sunna<br>davor','su')}${c(g.r[1],'Farḍ<br>(Pflicht)','fa')}${c(g.r[2],'Sunna<br>danach','su')}${g.w?c(g.w,'Witr<br>(wāǧib)','wi'):''}</div></div>`; }
+  return `<div class="scard" data-k="${k}"><div class="sh"><span class="si">${g.ic}</span><span class="snr">${i+1}</span><div class="sn"><div class="sde">${g.de}</div><div class="str">${g.tr}</div><div class="str">🇹🇷 ${g.tk}</div></div><div class="sar" dir="rtl" lang="ar">${g.ar}</div></div>${tv!=null?`<div class="stime"><span class="stl">🕒 Beginn</span><b>${hhmm(tv)}${k==='isha'&&ptRes.art?'<sup>*</sup>':''}</b></div>`:''}
+  <div class="rks">${c(g.r[0],'Sunna<br>davor','su')}${c(g.r[1],'Farḍ<br>(Pflicht)','fa')}${c(g.r[2],'Sunna<br>danach','su')}${g.w?c(g.w,'Witr<br>(wāǧib)','wi'):''}</div></div>${k==='subh'&&ptRes&&ptRes.shuruq!=null?`<div class="ssr">🌄 Sonnenaufgang (Ende der Faǧr-Zeit): <b>${hhmm(ptRes.shuruq)}</b></div>`:''}`; }
 // Sīra-Quiz: 3 Stationen à 10 Fragen. a[0] ist jeweils die richtige Antwort.
 const IH='Ibn Hišām, as-Sīra an-nabawiyya';
 const SIRA=[
@@ -801,7 +801,7 @@ const SC=[
  {img:'medina', npc:[12,8], spawn:[15,16], down:{cells:[[14,17],[15,17],[16,17],[17,17]], to:4, at:[29,12]},
   g:grid([[3,[13,19]],[4,[15,16]],[5,[15,16]],[6,[9,21]],[7,[8,19]],[8,[8,17]],[9,[8,9],[12,17]],[10,[8,9],[12,17]],[11,[8,17]],[12,[8,18]],[13,[9,17]],[14,[12,17]],[15,[12,17]],[16,[14,17]],[17,[14,17]]])}
 ];
-let cv,cx,st,raf=0,last=0,me,scn=0,cam=0,path=[],hold=null,busy=false,muted,ac=null,mus=null,tick=0,IM=null,fx=[],fade=0,fadeTo=null;
+let cut=null,title=null,cv,cx,st,raf=0,last=0,me,scn=0,cam=0,path=[],hold=null,busy=false,muted,ac=null,mus=null,tick=0,IM=null,fx=[],fade=0,fadeTo=null;
 const sv=()=>store.set('sira',st);
 function load(){ st=Object.assign({best:[],done:[],mute:false},store.get('sira',{})); for(let i=0;i<SIRA.length;i++){ if(st.best[i]==null) st.best[i]=0; if(st.done[i]==null) st.done[i]=false; } muted=st.mute; }
 function imgs(){ if(IM) return IM.ready; IM={}; const L=['mekka.webp','markt.webp','berg.webp','taif.webp','thawr.webp','medina.webp','hero.png','sh0.png','sh1.png','sh2.png','sh3.png','sh4.png','sh5.png'];
@@ -813,10 +813,10 @@ function solid(x,y){ if(x<0||y<0||x>=GW||y>=GH) return true; const s=S(); if(!s.
 // ---- Zeichnen ----
 function draw(){
   const s=S(), W=cv.width, H=cv.height;
-  cam=Math.round(Math.max(0,Math.min(GW*CS-W, me.px*CS+CS/2-W/2)));
+  const fx0=cut?cut.cx:me.px*CS+CS/2; cam=Math.round(Math.max(0,Math.min(GW*CS-W, fx0-W/2)));
   cx.imageSmoothingEnabled=true; cx.imageSmoothingQuality='high';
   const bg=IM[s.img]; if(bg) cx.drawImage(bg,cam,0,W,H,0,0,W,H); else { cx.fillStyle='#E8C98A'; cx.fillRect(0,0,W,H); }
-  if(barClosed()) barrier(s.bar);
+  if(barClosed()) barrier(s.bar); else if(cut&&cut.a>0){ cx.save(); cx.globalAlpha=cut.a; cx.translate(cut.sx,0); barrier(s.bar); cx.restore(); }
   const ents=[{y:s.npc[1],d:()=>sprite(IM['sh'+scn],0,0,50,92,s.npc[0],s.npc[1])},
               {y:me.py,d:()=>sprite(IM.hero,[0,1,3,2][me.dir],me.mv&&Math.floor(tick/9)%2?1:0,46,84,me.px,me.py)}];
   ents.sort((a,b)=>a.y-b.y).forEach(e=>e.d());
@@ -824,8 +824,20 @@ function draw(){
   if(!st.done[scn]) bubble(bx,by,'!','#D85A30'); else bubble(bx,by,'★','#E0A419');
   if(path.length){ const [tx,ty]=path[path.length-1], a=.45+.3*Math.sin(tick/6); cx.strokeStyle=`rgba(255,255,255,${a})`; cx.lineWidth=3; cx.beginPath(); cx.ellipse(tx*CS+CS/2-cam,ty*CS+CS-8,16,7,0,0,Math.PI*2); cx.stroke(); }
   fx=fx.filter(p=>{ p.t++; const a=1-p.t/p.l; if(a<=0) return false; cx.fillStyle=`rgba(255,${200+p.c},90,${a})`; cx.fillRect(p.x+p.vx*p.t-cam,p.y+p.vy*p.t+.06*p.t*p.t,5,5); return true; });
+  if(cut&&cut.ban>0) banner('✨ Der Weg ist offen! ✨',cut.ban);
+  if(title&&title.a>0) banner(title.text,title.a,title.s);
   if(fade>0){ cx.fillStyle=`rgba(0,0,0,${Math.min(1,fade)})`; cx.fillRect(0,0,W,H); }
 }
+function banner(t,a,sub){ const W=cv.width; cx.save(); cx.globalAlpha=Math.min(1,a); const y=Math.round(cv.height*.2);
+  cx.fillStyle='rgba(14,18,44,.88)'; cx.fillRect(0,y-46,W,sub?110:84); cx.fillStyle='#F2C14E'; cx.fillRect(0,y-46,W,4); cx.fillRect(0,y+(sub?60:34),W,4);
+  cx.textAlign='center'; cx.fillStyle='#fff'; cx.font='900 34px Nunito,sans-serif'; cx.fillText(t,W/2,y+6); if(sub){ cx.fillStyle='#FFD86B'; cx.font='800 24px Nunito,sans-serif'; cx.fillText(sub,W/2,y+44); } cx.restore(); }
+function startCut(){ const B=S().bar; if(!B) return; busy=true; path=[]; hold=null; cut={t:0,cx:me.px*CS+CS/2,from:me.px*CS+CS/2,to:(B.x0+B.x1+1)/2*CS,a:1,sx:0,ban:0,fired:false}; }
+function updCut(dt){ const c=cut; c.t+=dt; const T=c.t, ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+  if(T<1) c.cx=c.from+(c.to-c.from)*ease(T);
+  else if(T<1.9){ c.cx=c.to; c.sx=Math.sin(T*60)*4*(1-(T-1)/0.9); if(T>1.5&&!c.fired){ c.fired=true; const B=S().bar; sfx('open'); burst((B.x0+B.x1)/2,B.y,90); } if(T>1.5) c.a=Math.max(0,1-(T-1.5)/0.4); }
+  else if(T<3.4){ c.a=0; c.sx=0; c.ban=Math.min(1,(T-1.9)*3); }
+  else if(T<4.4){ c.ban=Math.max(0,1-(T-3.4)*2.5); c.cx=c.to+(c.from-c.to)*ease(T-3.4); }
+  else { cut=null; busy=false; } }
 function sprite(im,col,row,w,h,gx,gy){ if(!im) return; const x=gx*CS+CS/2-cam, y=gy*CS+CS-6;
   cx.fillStyle='rgba(0,0,0,.25)'; cx.beginPath(); cx.ellipse(x,y,w*.36,7,0,0,Math.PI*2); cx.fill();
   cx.drawImage(im,col*w,row*h,w,h,Math.round(x-w/2),Math.round(y-h+4),w,h); }
@@ -857,9 +869,12 @@ function nearest(tx,ty){ const seen=new Set([me.y*GW+me.x]), q=[[me.x,me.y]]; le
   while(q.length){ const [x,y]=q.shift(); const d=(x-tx)**2+(y-ty)**2; if(d<bd){bd=d;best=[x,y];}
     for(const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0]]){ const nx=x+dx,ny=y+dy,k=ny*GW+nx; if(seen.has(k)||solid(nx,ny)) continue; seen.add(k); q.push([nx,ny]); } }
   return best; }
+function showTitle(){ const S0=SIRA[scn]; title={t:0,a:0,text:`Station ${scn+1}: ${S0.t}`,s:S0.st}; }
 function go(to,at){ if(fadeTo) return; path=[]; hold=null; fadeTo={to,at}; }
 function update(dt){ tick++;
-  if(fadeTo){ fade+=dt*3; if(fade>=1){ scn=fadeTo.to; me.x=fadeTo.at[0]; me.y=fadeTo.at[1]; me.px=me.x; me.py=me.y; me.mv=null; me.dir=fadeTo.at[1]>9?1:0; fadeTo=null; } return; }
+  if(title){ title.t+=dt; title.a=title.t<.4?title.t/.4:title.t<2.2?1:Math.max(0,1-(title.t-2.2)/.5); if(title.t>2.7) title=null; }
+  if(cut){ updCut(dt); return; }
+  if(fadeTo){ fade+=dt*3; if(fade>=1){ scn=fadeTo.to; me.x=fadeTo.at[0]; me.y=fadeTo.at[1]; me.px=me.x; me.py=me.y; me.mv=null; me.dir=fadeTo.at[1]>9?1:0; fadeTo=null; showTitle(); } return; }
   if(fade>0) fade=Math.max(0,fade-dt*3);
   if(me.mv){ me.mv.t+=dt*4.2; const m=me.mv; if(m.t>=1){ me.px=m.tx; me.py=m.ty; me.mv=null; stepSnd(); const e=exitAt(me.x,me.y); if(e){ if(e.to>scn&&!st.done[scn]) return; go(e.to,e.at); } } else { me.px=m.fx+(m.tx-m.fx)*m.t; me.py=m.fy+(m.ty-m.fy)*m.t; } }
   if(!me.mv && !busy){ if(hold) stepTo(hold[0],hold[1]); else if(path.length){ const [nx,ny]=path.shift(); stepTo(nx-me.x,ny-me.y); } }
@@ -905,18 +920,18 @@ function quiz(i){ busy=true; const S0=SIRA[i], Q=shuf(S0.q); let n=0, ok=0; cons
     st.best[i]=Math.max(st.best[i],ok); if(pass) st.done[i]=true; sv(); hud();
     sfx(pass?'win':'no'); busy=false;
     await say(`<div class="sgres">${pass?'🎉':'💪'}<br><b>${ok} von 10 richtig</b><br><span class="sgst">${'★'.repeat(stars)}<em>${'★'.repeat(3-stars)}</em></span><br>${pass?(first?(i<SIRA.length-1?'Super! Der Weg zur nächsten Station ist jetzt offen.':'Māšāʾallāh! Du hast alle Stationen geschafft. Bald kommen neue dazu!'):'Gut gemacht!'):'Fast! Du brauchst 7 richtige Antworten. Versuch es gleich nochmal!'}</div>`,null,i);
-    if(first && S().bar){ const B=S().bar; sfx('open'); burst((B.x0+B.x1)/2,B.y,70); } };
+    if(first && S().bar) startCut(); };
   show(); }
 function hud(){ const tot=st.best.reduce((a,b)=>a+b,0)*10; $('#sgPts').textContent='⭐ '+tot; $('#sgSt').textContent='🏁 '+st.done.filter(Boolean).length+'/'+SIRA.length; $('#sgMu').textContent=muted?'🔇':'🔊'; }
 // ---- Ansicht ----
-async function open(){
+async function open(start){
   stop(); cur=null; app.dataset.view='sira'; updAwake(); load();
   app.innerHTML=`<div class="sg"><div class="sgtop"><button id="sgX" aria-label="Zurück">✖</button><span id="sgPts"></span><span id="sgSt"></span><button id="sgMu" aria-label="Ton"></button></div>
   <div class="sgc"><canvas id="sgCv"></canvas><div id="sgBox" hidden></div></div>
   <div class="sgpad"><button data-d="0,-1" class="u">▲</button><button data-d="-1,0" class="l">◀</button><button data-d="1,0" class="r">▶</button><button data-d="0,1" class="d">▼</button></div>
   <div class="sghint">Tippe auf die Karte oder nutze die Pfeile.</div></div>`;
   cv=$('#sgCv'); cx=cv.getContext('2d'); cv.width=VWp; cv.height=VHp;
-  scn=0; while(scn<SC.length-1&&st.done[scn]) scn++; const s=SC[scn].spawn; me={x:s[0],y:s[1],px:s[0],py:s[1],dir:1,mv:null}; path=[]; hold=null; busy=false; fx=[]; fade=1; fadeTo=null;
+  scn=0; while(scn<SC.length-1&&st.done[scn]) scn++; if(start!=null&&start<=scn) scn=start; const s=SC[scn].spawn; me={x:s[0],y:s[1],px:s[0],py:s[1],dir:1,mv:null}; path=[]; hold=null; busy=false; fx=[]; fade=1; fadeTo=null;
   hud(); $('#sgX').onclick=close;
   $('#sgMu').onclick=()=>{ muted=!muted; st.mute=muted; sv(); hud(); music(!muted); };
   const goA=()=>{ actx(); if(!mus) music(true); };
@@ -928,7 +943,7 @@ async function open(){
   document.onkeyup=e=>{ if(/^Arrow/.test(e.key)) hold=null; };
   window.scrollTo(0,0);
   await imgs();
-  cancelAnimationFrame(raf); last=performance.now(); raf=requestAnimationFrame(loop);
+  cancelAnimationFrame(raf); last=performance.now(); cut=null; showTitle(); raf=requestAnimationFrame(loop);
   if(!st.seen){ st.seen=1; sv(); say(`Willkommen auf der Reise durch die Sīra${childName()?', '+esc(childName()):''}! 🐪<br>Lauf zu den Scheichs mit dem <b>!</b> und beantworte ihre Fragen. Für jede richtige Antwort bekommst du 10 Punkte.`,null,-1); }
 }
 function halt(){ cancelAnimationFrame(raf); music(false); hold=null; path=[]; document.onkeydown=null; document.onkeyup=null; }
@@ -947,13 +962,14 @@ function homeOther(){
   let body='';
   if(homeTab==='fadl') body=`<div class="fintro">Was der Prophet <span class="hon">ﷺ</span> über das Lernen und Lesen des Korans gesagt hat.</div><div class="sect">Erlernen und Lesen des Korans</div>${FADL.filter(h=>h.c==='l').map(fadlCard).join('')}<div class="sect">Suren und Verse</div>${FADL.filter(h=>h.c==='s').map(fadlCard).join('')}`;
   else if(homeTab==='ilm') body=`<div class="sect">Die 5 Gebete</div><div class="fintro">So heißen die fünf Pflichtgebete und so viele Rakʿas haben sie – nach der hanafitischen Rechtsschule.</div>${ptBox()}${SALAT.map(salatCard).join('')}<div class="snote">${ptRes?`<b>Gebetszeiten</b> berechnet nach der Methode von Harun Acaroğlu für deinen aktuellen Standort (ʿAṣr: erste Zeit, Schattenlänge 1×).${ptRes.art?' <sup>*</sup> Im Sommer verschwindet die Abendröte hier nicht ganz, darum ist die ʿIšāʾ-Zeit ersatzweise berechnet.':''} Der Standort wird nicht gespeichert.<br>`:''}<b>Sunna</b> = Rakʿas, die der Prophet <span class="hon">ﷺ</span> regelmäßig gebetet hat. <b>Farḍ</b> = Pflicht. <b>Witr</b> ist in der hanafitischen Rechtsschule wāǧib (verpflichtend) und wird nach dem Nachtgebet gebetet.<br><sup>*</sup> nicht betonte Sunna (<i>ġayr muʾakkada</i>): empfohlen, aber nicht so stark betont.</div><div class="wip sm"><div class="wd">🚧 Weitere Themen sind im Aufbau.</div></div>`;
-  else if(homeTab==='sira'){ const g=SG.stats(); body=`<div class="sqcard"><img class="sqimg" src="sira2/mekka.webp?v=4" alt=""><div class="sqt">Die Reise durch die Sīra</div><div class="sqd">Lauf mit deiner Figur zu den Scheichs. Jeder Scheich stellt dir 10 Fragen über das Leben des Propheten <span class="hon">ﷺ</span>. Mit 7 richtigen Antworten öffnet sich der Weg zur nächsten Station.</div><div class="sqst">${SIRA.map((s,i)=>`<div class="sqs ${g.done[i]?'dn':''}"><div class="sqn">${i+1}</div><div class="sqm"><b>${s.t}</b><span>${s.st}</span></div><div class="sqr">${g.done[i]?'★'.repeat(g.best[i]>=10?3:g.best[i]>=9?2:1)+'☆'.repeat(3-(g.best[i]>=10?3:g.best[i]>=9?2:1)):(i===0||g.done[i-1]?'▶':'🔒')}</div></div>`).join('')}</div><div class="sqp">⭐ ${g.tot} Punkte</div><button class="sqgo" id="sqGo">▶ ${g.tot?'Weiterspielen':'Spiel starten'}</button><div class="sqmore">🚧 Weitere Stationen folgen bald.</div></div>`; }
+  else if(homeTab==='sira'){ const g=SG.stats(); body=`<div class="sqcard"><img class="sqimg" src="sira2/mekka.webp?v=4" alt=""><div class="sqt">Die Reise durch die Sīra</div><div class="sqd">Lauf mit deiner Figur zu den Scheichs. Jeder Scheich stellt dir 10 Fragen über das Leben des Propheten <span class="hon">ﷺ</span>. Mit 7 richtigen Antworten öffnet sich der Weg zur nächsten Station.</div><div class="sqst">${SIRA.map((s,i)=>`<div class="sqs ${g.done[i]?'dn':''} ${i===0||g.done[i-1]?'op':'lk'}" data-st="${i}"><div class="sqn">${i+1}</div><div class="sqm"><b>${s.t}</b><span>${s.st}</span></div><div class="sqr">${g.done[i]?'★'.repeat(g.best[i]>=10?3:g.best[i]>=9?2:1)+'☆'.repeat(3-(g.best[i]>=10?3:g.best[i]>=9?2:1)):(i===0||g.done[i-1]?'▶':'🔒')}</div></div>`).join('')}</div><div class="sqp">⭐ ${g.tot} Punkte</div><button class="sqgo" id="sqGo">▶ ${g.tot?'Weiterspielen':'Spiel starten'}</button><div class="sqmore">🚧 Weitere Stationen folgen bald.</div></div>`; }
   else body=`<div class="wip"><div class="wi">🚧</div><div class="wt">${homeTab==='ilm'?'Islamwissen':'Sīra-Quiz'}</div><div class="wd">Dieser Bereich ist noch im Aufbau.<br>${homeTab==='ilm'?'Hier kommt bald Grundwissen über den Islam.':'Hier kannst du bald dein Wissen über das Leben des Propheten <span class="hon">ﷺ</span> testen.'}</div></div>`;
   app.innerHTML = top + tabsBar() + body + `<div class="fbar"><button id="fbBtn">💬 Feedback</button><button id="imBtn">📄 Impressum</button></div>`;
   $('#pBtn').onclick=openProfile; $('#fbBtn').onclick=openFeedback; $('#imBtn').onclick=openImpressum;
   wireTabs();
   app.querySelectorAll('.fop').forEach(b=>b.onclick=()=>{ location.hash='sure-'+b.dataset.s; });
   const sg=$('#sqGo'); if(sg) sg.onclick=()=>SG.open();
+  app.querySelectorAll('.sqs.op').forEach(r=>r.onclick=()=>SG.open(+r.dataset.st));
   const pg=$('#ptGo'); if(pg) pg.onclick=()=>{ ptRes=null; ptPos=null; ptMsg=''; homeOther(); };
   if(homeTab==='ilm'&&!ptPos&&!ptMsg&&!ptBusy) ptAsk();
   clearInterval(ptTimer); if(homeTab==='ilm'&&ptPos) ptTimer=setInterval(()=>{ if(homeTab!=='ilm'||app.dataset.view!=='home'){clearInterval(ptTimer);return;} const o=ptNext; ptCalc(); if(o!==ptNext) homeOther(); },60000);
