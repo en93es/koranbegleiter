@@ -532,9 +532,9 @@ const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 const pad = n => String(n).padStart(3,'0');
 const RN={m:'Mariem Dhouib',a:'Ayman Suwayd',s:'Muḥammad Sukkar',t:'Ḫalīfa at-Tunayǧī',k:'Ibrāhīm al-Aḫḍar'};
 const RORD=['m','s','a','t','k'];
-const packs={};
+const packs={}, PKV={t:2};
 function packIdx(c,s,a){const r=sura(s).rec[c]; for(let i=0;i<r.length;i++) if(a>=r[i][0]&&a<=r[i][1]) return i; return 0;}
-function loadPack(c,s,i){const key=c+':'+s+':'+i; if(!packs[key]) packs[key]=new Promise((res,rej)=>{const e=document.createElement('script'); e.src='pack/'+c+'/'+pad(s)+'-'+i+'.js'; e.onload=()=>res(); e.onerror=()=>{delete packs[key]; rej();}; document.head.appendChild(e);}); return packs[key];}
+function loadPack(c,s,i){const key=c+':'+s+':'+i; if(!packs[key]) packs[key]=new Promise((res,rej)=>{const e=document.createElement('script'); e.src='pack/'+c+'/'+pad(s)+'-'+i+'.js'+(PKV[c]?'?v='+PKV[c]:''); e.onload=()=>res(); e.onerror=()=>{delete packs[key]; rej();}; document.head.appendChild(e);}); return packs[key];}
 function recAvail(n){ return RORD.filter(c=>sura(n).rec[c] && (!EXT(n) || hasPk(n,c))); }
 function recFor(n){ const a=recAvail(n); if(a.includes(S.rec)) return S.rec; return a[0] || RORD.find(c=>sura(n).rec[c]); }
 const pkMiss=n=>Object.keys(PKF[n]||{}).filter(c=>!hasPk(n,c)).sort((x,y)=>RORD.indexOf(x)-RORD.indexOf(y));
@@ -548,6 +548,7 @@ let _db=null;
 function db(){ if(_db) return _db; _db=new Promise((res,rej)=>{ try{ const r=indexedDB.open('koranapp',1); r.onupgradeneeded=()=>{ r.result.createObjectStore('au'); r.result.createObjectStore('meta'); }; r.onsuccess=()=>res(r.result); r.onerror=()=>{_db=null; rej(r.error);}; }catch(e){ _db=null; rej(e); } }); return _db; }
 function idb(st,mode,fn){ return db().then(d=>new Promise((res,rej)=>{ const tx=d.transaction(st,mode); const o=tx.objectStore(st); const out=fn(o); tx.oncomplete=()=>res(out&&out.result!==undefined?out.result:out); tx.onerror=tx.onabort=()=>rej(tx.error); })); }
 let INSTR=new Set();
+const pkOld=n=>EXT(n)?Object.keys(PKV).filter(c=>PKF[n]&&PKF[n][c]&&hasPk(n,c)&&gs.get('pv_'+c+n,0)<PKV[c]):[];
 const hasPk=(s,c)=>INST.has(s)||INSTR.has(c+':'+s);
 function loadInst(){ return idb('meta','readonly',o=>o.getAllKeys()).then(k=>{ INST=new Set(k.filter(x=>typeof x==='number').map(Number)); INSTR=new Set(k.filter(x=>typeof x==='string'&&x.includes(':'))); }).catch(()=>{}); }
 const PKF={"2":{"a":[35,58],"k":[22,38],"s":[29,48],"t":[22,37]},"3":{"a":[20,34],"k":[13,22],"s":[17,27],"t":[13,22]},"4":{"a":[21,34],"k":[13,22],"s":[17,29],"t":[14,23]}};
@@ -560,13 +561,13 @@ async function dlPack(s,c,out){
   try{
     const n=PKF[s][c][0];
     for(let i=0;i<n;i++){
-      const r=await fetch(PKBASE+c+'/'+pad(s)+'-'+i+'.js'); if(!r.ok) throw new Error('net');
+      const r=await fetch(PKBASE+c+'/'+pad(s)+'-'+i+'.js'+(PKV[c]?'?v='+PKV[c]:'')); if(!r.ok) throw new Error('net');
       let t=await r.text(); t=t.slice(t.indexOf('\"]={')+3).replace(/;\s*$/,'').replace(/([{,])(\d+):/g,'$1"$2":');
       const obj=JSON.parse(t);
       await idb('au','readwrite',o=>{ for(const v in obj) o.put({b:b64blob(obj[v][0]),t:obj[v][1]}, c+':'+s+':'+v); });
       out('Lädt … '+Math.round((i+1)/n*100)+' %');
     }
-    await idb('meta','readwrite',o=>o.put({at:Date.now()},c+':'+s)); INSTR.add(c+':'+s);
+    await idb('meta','readwrite',o=>o.put({at:Date.now(),pv:PKV[c]||1},c+':'+s)); INSTR.add(c+':'+s); if(PKV[c]) gs.set('pv_'+c+s,PKV[c]); Object.keys(XC).forEach(k=>{ if(k.startsWith(c+':'+s+':')) delete XC[k]; });
     out('Geladen ✓'); return true;
   }catch(e){ out(/Quota/i.test((e&&e.name)||'')?'Nicht genug Speicherplatz auf dem Gerät.':'Download unterbrochen – bitte mit Internet erneut versuchen.'); return false; }
   finally{ DLB=false; }
@@ -1270,7 +1271,7 @@ function showSura(n){
       <div class="srow"><div class="lbl">Pause zum Nachsprechen</div><div class="chips" data-k="pause"><button class="chip" data-v="0">keine</button><button class="chip" data-v="2">2 s</button><button class="chip" data-v="4">4 s</button><button class="chip" data-v="7">7 s</button></div>
         <div style="display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:800;color:var(--ink2)">eigene Zahl: <input id="pauseN" type="number" min="1" max="30" inputmode="numeric" style="max-width:90px;flex:none">s</div></div>
       <div class="srow"><div class="lbl">Tempo</div><div class="chips" data-k="rate"><button class="chip" data-v="0.75">langsam</button><button class="chip" data-v="0.9">etwas langsamer</button><button class="chip" data-v="1">normal</button></div></div>
-      <div class="srow"><div class="lbl">Rezitation</div><div class="chips" data-k="rec">${recAvail(s.n).map(c=>`<button class="chip" data-v="${c}">${RN[c]}</button>`).join('')}</div>${EXT(s.n)&&pkMiss(s.n).length?`<div class="hint">${recAvail(s.n).length?'Weitere Rezitatoren':'Noch kein Rezitator geladen. Rezitatoren'} kannst du hier laden:</div><div class="pkin">${pkMiss(s.n).map(c=>`<div class="pkrow pkrr"><span>${RN[c]}</span>${pkBtn(s.n,c)}</div>`).join('')}</div>`:''}</div>
+      <div class="srow"><div class="lbl">Rezitation</div><div class="chips" data-k="rec">${recAvail(s.n).map(c=>`<button class="chip" data-v="${c}">${RN[c]}</button>`).join('')}</div>${EXT(s.n)&&pkMiss(s.n).length?`<div class="hint">${recAvail(s.n).length?'Weitere Rezitatoren':'Noch kein Rezitator geladen. Rezitatoren'} kannst du hier laden:</div><div class="pkin">${pkMiss(s.n).map(c=>`<div class="pkrow pkrr"><span>${RN[c]}</span>${pkBtn(s.n,c)}</div>`).join('')}</div>`:''}${pkOld(s.n).length?`<div class="hint">Verbesserte Aufnahme (Verse klingen natürlicher aus):</div><div class="pkin">${pkOld(s.n).map(c=>`<div class="pkrow pkrr"><span>${RN[c]}</span>${pkBtn(s.n,c)}</div>`).join('')}</div>`:''}</div>
       <div class="srow"><div class="lbl">Automatisch mitscrollen</div><div class="chips" data-k="ascroll"><button class="chip" data-v="true">an</button><button class="chip" data-v="false">aus</button></div><div class="hint">Die Seite folgt beim Abspielen dem aktuellen Vers.</div></div>
       <div class="srow"><div class="lbl">Anzeige</div><div class="chips" data-k="disp"><button class="chip" data-v="ar">Arabisch</button><button class="chip" data-v="tr">Umschrift</button><button class="chip" data-v="de">Übersetzung</button></div>${s.v.some(x=>!x.d)?'<div class="hint">Für diese Sure gibt es noch keine Übersetzung – es wird dann der arabische Text gezeigt.</div>':''}</div>
     </div>
@@ -1291,7 +1292,7 @@ function showSura(n){
   $('#know').onclick=toggleKnow; app.querySelectorAll('[data-gm]').forEach(b=>b.onclick=()=>LX.game(b.dataset.gm));
   $('#card').onclick=e=>{ if(e.target.closest('.know')||e.target.closest('.zb')) return; if(S.hide){ $('#card').classList.toggle('peek'); return; } const rv=e.target.closest('.rv'); if(rv && S.mode==='range'){ const a=+rv.dataset.a; if(P && P.q.some(x=>x.a===a) && P.q.length>1){ P.i=P.q.findIndex(x=>x.a===a); P.paused=false; clearTimeout(timer); $('#say').classList.remove('show'); step(); } else startRange(a); } };
   $('#setbtn').onclick=()=>{ const o=$('#settings').classList.toggle('open'); store.set('setOpen',o); };
-  { const pi=app.querySelector('.settings .pkin'); if(pi) pkWire(pi,()=>{ const keep=sel; showSura(cur); sel=keep; renderVerse(keep); }); }
+  app.querySelectorAll('.settings .pkin').forEach(pi=>pkWire(pi,()=>{ const keep=sel; showSura(cur); sel=keep; renderVerse(keep); }));
   app.querySelectorAll('.settings .chips[data-k]').forEach(g=>g.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
     let v=c.dataset.v; v=v==='true'?true:v==='false'?false:isNaN(+v)?v:+v;
     if(g.dataset.k==='mode' && v==='range' && S.mode!=='range'){ const a0=sel||1, tt=sura(cur).v.length; $('#rf').value=a0; $('#rt').value=Math.min(tt,a0+2); }
@@ -1508,7 +1509,7 @@ function renderVerse(a){
     vb.querySelectorAll('.rv').forEach(r=>r.classList.toggle('cur', +r.dataset.a===a));
     const act=vb.querySelector(`.rv[data-a="${a}"]`);
     wmap=vHtml(a,dm).m; words=act?[...act.querySelectorAll('.w')]:[]; times=[];
-    if(act && S.ascroll!==false){ const top=act.offsetTop-(vb.clientHeight-act.offsetHeight)/2; if(act.offsetTop<vb.scrollTop||act.offsetTop+act.offsetHeight>vb.scrollTop+vb.clientHeight||vb.dataset.last!==String(a)) vb.scrollTo({top:Math.max(0,top),behavior:'smooth'}); vb.dataset.last=a; }
+    if(act && S.ascroll!==false && !(P&&!P.paused)) vb.scrollTo({top:Math.max(0,act.offsetTop-(vb.clientHeight-act.offsetHeight)/2),behavior:'smooth'});
   } else {
     vb.dataset.key=''; vb.classList.remove('rng','playing');
     const x=vHtml(a,dm); vb.innerHTML=x.h; wmap=x.m;
@@ -1518,6 +1519,20 @@ function renderVerse(a){
   $('#card').classList.remove('peek');
   paintTiles();
 }
+// Mitscrollen: Der aktuelle Vers steht in der Bildmitte. Ist er dafür zu lang, folgt die Mitte dem gerade gelesenen Wort.
+let fTall=false, fHand=0;
+['touchmove','wheel'].forEach(t=>addEventListener(t,()=>{ fHand=Date.now(); },{passive:true}));
+function centerOn(top,h){ // top: Lage im Fenster
+  const vb=$('#verse'); let shift=0;
+  if(vb && vb.classList.contains('rng') && !useM() && vb.scrollHeight>vb.clientHeight+2){ const br=vb.getBoundingClientRect(), t=Math.max(0,Math.min(vb.scrollHeight-vb.clientHeight, vb.scrollTop+(top-br.top)+h/2-vb.clientHeight/2)); shift=vb.scrollTop-t; if(Math.abs(shift)>1) vb.scrollTo({top:t,behavior:'smooth'}); }
+  const y=Math.max(0,scrollY+top+shift+h/2-innerHeight/2); if(Math.abs(y-scrollY)>2) scrollTo({top:y,behavior:'smooth'}); }
+function followVerse(){ fTall=false; fHand=0; if(S.ascroll===false||!P) return; let el=words.length?words:[$('#card')]; const c=$('#card');
+  if(!useM() && S.mode!=='range' && c && c.offsetHeight<innerHeight*.8) el=[c];
+  let t=1e9,b=-1e9; el.forEach(w=>{ const r=w.getBoundingClientRect(); if(!r.height) return; t=Math.min(t,r.top); b=Math.max(b,r.bottom); }); if(b<t) return;
+  const rb=!useM()&&S.mode==='range'?$('#verse').clientHeight*.9:1e9;
+  if(b-t>Math.min(innerHeight*.6,rb) && words.length){ fTall=true; const r=words[0].getBoundingClientRect(); centerOn(r.top,r.height); } else centerOn(t,b-t); }
+function followWord(e){ if(!fTall||S.ascroll===false||!P||P.paused||e<0||e>=words.length||Date.now()-fHand<4000) return; const r=words[e].getBoundingClientRect(), vb=$('#verse'), box=!useM()&&S.mode==='range'&&vb?vb.getBoundingClientRect():null, m=r.top+r.height/2;
+  if(Math.abs(m-innerHeight/2)>r.height*.6 || (box&&(r.top<box.top||r.bottom>box.bottom))) centerOn(r.top,r.height); }
 let raf=0, lastW=-2;
 const SEND={}, SRES={}; let actx=null;
 function soundEnd(u){
@@ -1528,12 +1543,12 @@ function soundEnd(u){
       const bin=atob(u.slice(u.indexOf(',')+1)); const buf=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) buf[i]=bin.charCodeAt(i);
       const done=ab=>{ if(SRES[u]) return res(SRES[u]); const d=ab.getChannelData(0), sr=ab.sampleRate, w=Math.round(sr*0.02), n=Math.floor(d.length/w), R=new Float32Array(n); let rp=0;
         for(let k=0;k<n;k++){ let e=0; for(let i=k*w;i<k*w+w;i+=2) e+=d[i]*d[i]; R[k]=Math.sqrt(e/(w/2)); if(R[k]>rp) rp=R[k]; }
-        const so=Array.from(R).sort((x,y)=>x-y), nf=so[Math.floor(n*0.08)]||0;
-        const th=Math.max(0.003, rp*0.03, nf*2.2);
+        const so=Array.from(R).sort((x,y)=>x-y), sp=so[Math.floor(n*0.9)]||rp;
+        const th=Math.max(0.0008, sp*0.016); // 36 dB unter der Stimme: leise ausklingende Endungen (n, m) und Nachhall bleiben erhalten
         let end=d.length, st=0;
         for(let k=n-1;k>=0;k--){ if(R[k]>th){ end=(k+1)*w; break; } }
         for(let k=0;k<n;k++){ if(R[k]>th){ st=k*w; break; } }
-        const r={st:Math.max(0,st/sr-0.1), en:Math.min(ab.duration,end/sr+0.15)}; SRES[u]=r; res(r); };
+        const r={st:Math.max(0,st/sr-0.1), en:Math.min(ab.duration,end/sr+0.2)}; SRES[u]=r; res(r); };
       const pr=actx.decodeAudioData(buf.buffer, done, rej); if(pr&&pr.then) pr.then(done,rej);
     }catch(e){ rej(e); }
   });
@@ -1544,7 +1559,7 @@ function tick(){
   for(let i=0;i<times.length;i++){ if(ms>=times[i][0]-60) k=i; }
   if(k>=0 && ms>times[times.length-1][1]+250) k=times.length; // fertig
   if(P && !P.ef && !P.paused && S.pause===0 && P.endT && au.currentTime>=P.endT){ P.ef=true; onEnd(); return; }
-  if(k!==lastW){ lastW=k; const e = k<0 ? -1 : k>=wmap.length ? words.length : wmap[k]; words.forEach((w,i)=>{ w.classList.toggle('on',i===e); w.classList.toggle('done',i<e); }); }
+  if(k!==lastW){ lastW=k; const e = k<0 ? -1 : k>=wmap.length ? words.length : wmap[k]; words.forEach((w,i)=>{ w.classList.toggle('on',i===e); w.classList.toggle('done',i<e); }); followWord(e); }
   raf=requestAnimationFrame(tick);
 }
 function clearWords(){ cancelAnimationFrame(raf); lastW=-2; words.forEach(w=>w.classList.remove('on','done')); }
@@ -1620,8 +1635,7 @@ function step(){
   clearWords(); const pr=au.play(); if(pr) pr.catch(()=>{ if(P){P.paused=true; status();} }); updAwake();
   raf=requestAnimationFrame(tick);
   status();
-  if(S.ascroll!==false && useM()){ const w0=words[0]; if(w0){ const r=w0.getBoundingClientRect(); if(r.top<0||r.bottom>innerHeight) w0.scrollIntoView({behavior:'smooth',block:'center'}); } }
-  else if(S.ascroll!==false){ const cr=$('#card').getBoundingClientRect(); if(cr.top<0 || cr.bottom>innerHeight) $('#card').scrollIntoView({behavior:'smooth',block:'center'}); }
+  followVerse();
 }
 [au,aux].forEach(el=>{ el.addEventListener('ended',()=>{ if(el!==au||!P||P.ef) return; P.ef=true; onEnd(); }); el.addEventListener('play',()=>{ if(el===au&&P&&P.paused){P.paused=false; status();} }); });
 function onEnd(){
