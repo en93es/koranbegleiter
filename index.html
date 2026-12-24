@@ -1799,7 +1799,7 @@ const ARL=[
 ];
 let arSub=null, arV='ktb', arT=0;
 // Aussprache: fertige Aufnahmen aus pack/arab/audio.js, sonst die arabische Stimme des Geräts
-const ARV=1; let arP=null, arA=null, AV_=null;
+const ARV=2; let arP=null, arA=null, AV_=null;
 function arLoad(){ if(window.__AR) return Promise.resolve(); if(!arP) arP=new Promise((res,rej)=>{ const e=document.createElement('script'); e.src='pack/arab/audio.js?v='+ARV; e.onload=()=>res(); e.onerror=()=>{ arP=null; e.remove(); rej(); }; document.head.appendChild(e); }); return arP; }
 function arVoice(){ try{ const v=speechSynthesis.getVoices(); AV_=v.find(x=>/^ar[-_]SA/i.test(x.lang))||v.find(x=>/^ar/i.test(x.lang))||null; }catch(e){ AV_=null; } return AV_; }
 function arStop(){ if(arA) arA.pause(); try{ speechSynthesis.cancel(); }catch(e){} }
