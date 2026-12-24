@@ -482,14 +482,14 @@ footer a{color:var(--accent-d)}
 .acde{font-weight:900;font-size:1.2rem;line-height:1.25}.actr{font-family:"Gentium Book Plus",serif;font-style:italic;color:var(--ink2);font-size:1.35rem;line-height:1.35}
 .acx{margin-top:8px;padding-top:6px;border-top:1px dashed rgba(128,128,128,.4);display:flex;flex-direction:column;align-items:center;line-height:1.35}.acx span{font-family:"Scheherazade New",serif;font-size:2rem;line-height:1.6}.acx small{font-family:"Gentium Book Plus",serif;font-style:italic;color:var(--ink2);font-size:1.2rem}.acx b{font-size:1.05rem}
 .apos{width:92px;height:66px}
-.aspk{border:0;background:none;font-size:1.15rem;width:40px;height:40px;cursor:pointer;flex:none}.acd .aspk{position:absolute;right:2px;top:2px}
+.aspk{border:0;background:none;font-size:1.4rem;width:44px;height:44px;cursor:pointer;flex:none}.acd .aspk{position:absolute;right:2px;top:2px}
 .anote{background:rgba(242,193,78,.22);border-radius:14px;padding:10px 14px;font-weight:800;margin:8px 0}
 .vch{margin:8px 0}.night .vch .chip{background:#222B4E}.night .vch .chip.on{background:var(--accent)}
 .vde small{display:block;font-size:.85rem;color:var(--ink2)}
 .vtab{background:var(--card);border-radius:16px;padding:4px 12px;box-shadow:0 2px 8px rgba(0,0,0,.06);margin:10px 0}.night .vtab{background:#1A2142}
 .vr{display:grid;grid-template-columns:1fr auto auto;align-items:center;column-gap:8px;padding:6px 0;border-bottom:1px solid rgba(128,128,128,.2)}.vr:last-child{border:0}
 .vde{font-weight:900;font-size:1.05rem;grid-column:1;line-height:1.25}.vtr{font-family:"Gentium Book Plus",serif;font-style:italic;color:var(--ink2);grid-column:1;grid-row:2;font-size:1.25rem;line-height:1.3}.vtr b{color:var(--accent);font-weight:400}
-.var{font-family:"Scheherazade New",serif;font-size:2.2rem;line-height:1.6;grid-column:2;grid-row:1/3;white-space:nowrap}.var span{color:var(--ink2);font-size:1.5rem}.vr .aspk{grid-column:3;grid-row:1/3;width:32px}
+.var{font-family:"Scheherazade New",serif;font-size:2.2rem;line-height:1.6;grid-column:2;grid-row:1/3;white-space:nowrap}.var span{color:var(--ink2);font-size:1.5rem}.vr .aspk{grid-column:3;grid-row:1/3;width:38px}.lsp .aspk{font-size:2rem;width:64px;height:56px}
 .rvbox{display:flex;align-items:center;gap:12px;width:100%;border:0;font:inherit;text-align:left;color:#fff;background:#1D7F62;border-radius:22px;padding:13px 16px;margin:12px 0 4px;cursor:pointer}
 .rvbox.ok{background:rgba(29,158,117,.15);color:var(--ink);cursor:default}.rvi{font-size:1.6rem}.rvm{flex:1;min-width:0;display:flex;flex-direction:column}.rvm b{font-size:1.1rem}.rvm span{font-weight:700;font-size:.92rem}.rvf{font-weight:900;font-size:.85rem;white-space:nowrap}.rvbox .pl{color:#1D7F62}
 .lgb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.lgb button{border:0;background:#FAEEDA;color:var(--ink);border-radius:14px;padding:10px 4px;font-family:inherit;font-size:1.5rem;cursor:pointer;min-width:0}.lgb span{display:block;font-size:.8rem;font-weight:900;line-height:1.2;margin-top:2px}.night .lgb button{background:#222B4E}
@@ -1798,14 +1798,20 @@ const ARL=[
  {k:'verb',t:'Was machst du?',ic:'🏃',v:1}
 ];
 let arSub=null, arV='ktb', arT=0;
-let AV_=null; function arVoice(){ try{ const v=speechSynthesis.getVoices(); AV_=v.find(x=>/^ar[-_]SA/i.test(x.lang))||v.find(x=>/^ar/i.test(x.lang))||null; }catch(e){ AV_=null; } return AV_; }
-try{ arVoice(); speechSynthesis.addEventListener('voiceschanged',()=>{ const h=!!AV_; if(!!arVoice()!==h&&homeTab==='arab'&&app.dataset.view==='home'&&!document.querySelector('.lx')) homeOther(); }); }catch(e){}
-function speak(t){ try{ const v=arVoice(); if(!v) return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.voice=v; u.lang=v.lang; u.rate=.8; speechSynthesis.speak(u); }catch(e){} }
-const spk=t=>AV_?`<button class="aspk" data-say="${esc(t)}" aria-label="Anhören">🔊</button>`:'';
-document.addEventListener('click',e=>{ const b=e.target.closest('[data-say]'); if(b){ e.stopPropagation(); speak(b.dataset.say); } });
+// Aussprache: fertige Aufnahmen aus pack/arab/audio.js, sonst die arabische Stimme des Geräts
+const ARV=1; let arP=null, arA=null, AV_=null;
+function arLoad(){ if(window.__AR) return Promise.resolve(); if(!arP) arP=new Promise((res,rej)=>{ const e=document.createElement('script'); e.src='pack/arab/audio.js?v='+ARV; e.onload=()=>res(); e.onerror=()=>{ arP=null; e.remove(); rej(); }; document.head.appendChild(e); }); return arP; }
+function arVoice(){ try{ const v=speechSynthesis.getVoices(); AV_=v.find(x=>/^ar[-_]SA/i.test(x.lang))||v.find(x=>/^ar/i.test(x.lang))||null; }catch(e){ AV_=null; } return AV_; }
+function arStop(){ if(arA) arA.pause(); try{ speechSynthesis.cancel(); }catch(e){} }
+async function speak(t,tap){ arStop(); try{ await arLoad(); }catch(e){}
+  const d=window.__AR&&window.__AR[t];
+  if(d){ if(!arA) arA=new Audio(); arA.src='data:audio/mpeg;base64,'+d; arA.play().catch(()=>{}); return; }
+  try{ const v=arVoice(); if(!v){ if(tap) toast('Für die Aussprache brauchst du einmal Internet.'); return; } const u=new SpeechSynthesisUtterance(t); u.voice=v; u.lang=v.lang; u.rate=.8; speechSynthesis.speak(u); }catch(e){} }
+const spk=t=>`<button class="aspk" data-say="${esc(t)}" aria-label="Anhören">🔊</button>`;
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-say]'); if(b){ e.stopPropagation(); speak(b.dataset.say,true); } });
 const arCards=k=>LX.deck('ar:'+k);
 const arN=k=>{ const c=arCards(k); return [c.filter(x=>LX.known(x.id)).length,c.length]; };
-function arabBody(){
+function arabBody(){ arLoad().catch(()=>{});
   if(!arSub){ return `<div class="fintro">Deine ersten Schritte auf Arabisch.</div><div class="arows">${ARL.map(l=>{ const [n,m]=arN(l.k); return `<button class="arow ${n===m?'dn':''}" data-al="${l.k}"><span class="aic">${l.ic}</span><span class="art">${l.t}<span class="abar"><i style="width:${Math.round(n/m*100)}%"></i></span></span><span class="ast">${n}/${m}</span><span class="agt">›</span></button>`; }).join('')}</div>`; }
   const l=ARL.find(x=>x.k===arSub), [n,m]=arN(arSub);
   const top=`<button class="iback" data-al="">‹ Arabisch</button><div class="ihead"><div class="iht">${l.ic} ${l.t}</div>${pbar(n,m)}</div>`;
@@ -1885,11 +1891,11 @@ function homeCard(){ const p=plan(), a=p.su.length, b=p.cards.length, k=store.ge
   const pgs=p.su.filter(x=>x.pg).length, su=a-pgs; return `<button class="rvbox" id="rvGo"><div class="rvi">🔁</div><div class="rvm"><b>Heute wiederholen</b><span>${[su?su+(su===1?' Sure':' Suren'):'',pgs?pgs+(pgs===1?' Seite':' Seiten'):'',b?b+(b===1?' Frage':' Fragen'):''].filter(Boolean).join(' · ')}</span></div>${fire}<span class="pl">▶</span></button>`; }
 // ---- Ablauf ----
 let ov=null, S0=null, au3=null, tok=0;
-function hush(){ tok++; if(au3){ au3.pause(); au3=null; } try{ speechSynthesis.cancel(); }catch(e){} }
+function hush(){ tok++; if(au3){ au3.pause(); au3=null; } arStop(); }
 function shut(){ if(!ov) return; hush(); ov.remove(); ov=null; S0=null; document.body.style.overflow=''; if(app.dataset.view==='home'){ const y=scrollY; showHome(); scrollTo(0,y); } }
 function close(){ if(ov) history.back(); }
 window.addEventListener('popstate',()=>{ if(ov) shut(); });
-function open(items,title){ if(ov) return; stop(); ov=document.createElement('div'); ov.className='lx'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-label',title); document.body.appendChild(ov); document.body.style.overflow='hidden'; history.pushState({lx:1},'');
+function open(items,title){ if(ov) return; stop(); if(items.some(c=>c.ar)) arLoad().catch(()=>{}); ov=document.createElement('div'); ov.className='lx'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-label',title); document.body.appendChild(ov); document.body.style.overflow='hidden'; history.pushState({lx:1},'');
   S0={q:items,n:items.length,i:0,ok:0,first:new Set(),title}; next0(); }
 function shell(h,foot){ hush(); const p=Math.round(S0.i/Math.max(1,S0.q.length)*100); ov.innerHTML=`<div class="lxt"><button class="lxx" aria-label="Beenden">✕</button><div class="lxp"><i style="width:${p}%"></i></div></div><div class="lxb">${h}</div><div class="lxf">${foot||''}</div>`; ov.querySelector('.lxx').onclick=close; ov.scrollTop=0; ov.querySelector('.lxb').scrollTop=0; }
 const $o=s=>ov.querySelector(s);
