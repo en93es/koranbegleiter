@@ -466,6 +466,11 @@ footer{text-align:center;font-size:.78rem;color:var(--ink2);margin-top:26px;line
 footer a{color:var(--accent-d)}
 .toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-140px);background:#1D9E75;color:#fff;padding:12px 22px;border-radius:999px;font-weight:900;font-size:1.1rem;transition:transform .35s;z-index:9}
 .toast.show{transform:translate(-50%,0)}
+.ptbar{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;min-height:44px;margin:4px 0 2px}.ptbar:empty{display:none}
+.ptbar button{border:0;background:var(--card);color:var(--ink);font:inherit;font-weight:900;font-size:.98rem;border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.08)}.night .ptbar button{background:#222B4E}
+.pti{font-weight:800;background:rgba(242,193,78,.3);border-radius:999px;padding:9px 16px}#ptN{background:#1D7F62;color:#fff}
+.mw.pof,.w.pof{opacity:.28;background:none}.mw.pw,.w.pw{background:rgba(242,193,78,.38)}.w.pw.done,.mw.pw.done{color:inherit}.w.pw.on,.mw.pw.on{background:var(--accent);color:#fff}
+.night .mw.pw,.night .w.pw{background:rgba(242,193,78,.24)}.night .mw.pw.on,.night .w.pw.on{background:var(--accent);color:#0B1024}.picking .w,.picking .mw{cursor:pointer}
 /* >>> LERNMODUL */
 .htab[data-tab="learn"]{grid-column:1/-1}
 .tk{position:absolute;right:8px;top:8px;width:36px;height:36px;border-radius:50%;border:2px solid #B9B2A4;background:none;color:transparent;font-weight:900;font-size:1rem;display:grid;place-items:center;cursor:pointer}
@@ -1226,7 +1231,7 @@ function openSura(n){ skipRoute=true; location.hash='sure-'+n; showSura(n); }
 let skipRoute=false;
 let cur=null, sel=1; // aktuelle Sure, ausgewählter Vers
 function showSura(n){
-  stop(); cur=n; sel=1; app.dataset.view='sura'; preload();
+  stop(); PT_=null; app.classList.remove('picking'); cur=n; sel=1; app.dataset.view='sura'; preload();
   const s=sura(n), t=s.v.length;
   const opt = v => s.v.map((_,i)=>`<option value="${i+1}" ${i+1===v?'selected':''}>Vers ${i+1}</option>`).join('');
   const idx = D.suras.indexOf(s);
@@ -1253,6 +1258,7 @@ function showSura(n){
       <span class="nbw"><button class="sb" id="repBtn" aria-label="Wiederholen"></button><span class="nbl">&nbsp;</span></span>
     </div>
     <div class="status" id="status"></div>
+    <div class="ptbar" id="ptbar"></div>
     <div class="navblk qcard">
       <div class="mbar" id="mbar"><span class="iv"><button data-vw="mushaf" aria-label="Mushaf">📖</button><button data-vw="verse" aria-label="Einzelverse">🔢</button></span><button class="round sm" id="mNext" aria-label="Nächste Seite">‹</button><span class="pg" id="mPg"></span><button class="round sm" id="mPrev" aria-label="Vorige Seite">›</button>
         <span style="flex:1"></span><span class="zb"><button id="mZm" aria-label="Schrift kleiner">🔍−</button><button id="mZp" aria-label="Schrift größer">🔍+</button></span></div>
@@ -1292,13 +1298,14 @@ function showSura(n){
   $('#prev').onclick=()=>jump(-1);
   $('#next').onclick=()=>jump(1);
   $('#know').onclick=toggleKnow; app.querySelectorAll('[data-gm]').forEach(b=>b.onclick=()=>LX.game(b.dataset.gm));
-  $('#card').onclick=e=>{ if(e.target.closest('.know')||e.target.closest('.zb')) return; if(S.hide){ $('#card').classList.toggle('peek'); return; } const rv=e.target.closest('.rv'); if(rv && S.mode==='range'){ const a=+rv.dataset.a; if(P && P.q.some(x=>x.a===a) && P.q.length>1){ P.i=P.q.findIndex(x=>x.a===a); P.paused=false; clearTimeout(timer); $('#say').classList.remove('show'); step(); } else startRange(a); } };
+  $('#card').onclick=e=>{ if(e.target.closest('.know')||e.target.closest('.zb')) return; if(!(S.hide&&!$('#card').classList.contains('peek')) && ptTap(e)) return; if(S.hide){ $('#card').classList.toggle('peek'); return; } const rv=e.target.closest('.rv'); if(rv && S.mode==='range'){ const a=+rv.dataset.a; if(P && P.q.some(x=>x.a===a) && P.q.length>1){ P.i=P.q.findIndex(x=>x.a===a); P.paused=false; clearTimeout(timer); $('#say').classList.remove('show'); step(); } else startRange(a); } };
   $('#setbtn').onclick=()=>{ const o=$('#settings').classList.toggle('open'); store.set('setOpen',o); };
   app.querySelectorAll('.settings .pkin').forEach(pi=>pkWire(pi,()=>{ const keep=sel; showSura(cur); sel=keep; renderVerse(keep); }));
   app.querySelectorAll('.settings .chips[data-k]').forEach(g=>g.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
     let v=c.dataset.v; v=v==='true'?true:v==='false'?false:isNaN(+v)?v:+v;
     if(g.dataset.k==='mode' && v==='range' && S.mode!=='range'){ const a0=sel||1, tt=sura(cur).v.length; $('#rf').value=a0; $('#rt').value=Math.min(tt,a0+2); }
     if(g.dataset.k==='reps'){ S.reps=v; saveS(); sync(); if(P){P.reps=S.reps; status();} return; }
+    if(g.dataset.k==='mode'||g.dataset.k==='disp'&&v==='de') PT_=null;
     S[g.dataset.k]=v; saveS(); stop(); sync(); preload(); if(g.dataset.k==='disp') applyView(); else if(g.dataset.k==='rec'||g.dataset.k==='mode') renderVerse(g.dataset.k==='mode'&&S.mode==='range'&&!useM()?+$('#rf').value:sel);
   }));
   $('#zm').onclick=e=>{ e.stopPropagation(); S.fs=Math.max(1.6,+(S.fs-0.3).toFixed(1)); saveS(); sync(); };
@@ -1409,7 +1416,7 @@ function renderPage(p){
   $('#mPg').textContent='Seite '+p;
   $('#mPrev').style.visibility = M.P[p-1]?'visible':'hidden'; $('#mNext').style.visibility = M.P[p+1]?'visible':'hidden';
   if(!zoom) fitPage();
-  paintM(); tilesVis();
+  paintM(); tilesVis(); ptPaint();
 }
 function fitPage(){
   const mp=$('#mpage'); if(!mp) return;
@@ -1423,7 +1430,7 @@ function fitPage(){
   mp.classList.toggle('few', mp.querySelectorAll('.ml').length<12);
 }
 function activeSet(){
-  if(S.mode==='range'){ const f=+$('#rf').value, t=+$('#rt').value; return a=>a>=f&&a<=t; }
+  if(S.mode==='range' && !PT_){ const f=+$('#rf').value, t=+$('#rt').value; return a=>a>=f&&a<=t; }
   return a=>a===sel;
 }
 function paintM(){
@@ -1446,6 +1453,7 @@ function mVerseWords(a){
   return [...mp.querySelectorAll(`.mw[data-s="${cur}"][data-v="${a}"]`)].sort((x,y)=>x.dataset.i-y.dataset.i);
 }
 function mTap(e){
+  if(!(S.hide&&!$('#mpage').classList.contains('peek')) && ptTap(e)) return;
   const el=e.target.closest('[data-s]'); 
   if(!el){ if(S.hide) $('#mpage').classList.toggle('peek'); return; }
   if(+el.dataset.s!==cur){ const s2=+el.dataset.s, v2=+el.dataset.v; if(!sura(s2)) return; mpick=null; if(S.mode==='range'){ S.mode='single'; saveS(); } openSura(s2); sel=v2; startSingle(v2); return; }
@@ -1467,8 +1475,8 @@ function setupM(){
   $('#mPk').onclick=()=>{ const vs=new Set(); M.P[mpg].forEach(l=>{ if(Array.isArray(l)&&typeof l[0]!=='string') l.forEach(x=>{ if(typeof x!=='string'&&x[0]===cur) vs.add(x[1]); }); });
     const all=[...vs].every(v=>learned[cur+':'+v]); vs.forEach(v=>{ if(all) delete learned[cur+':'+v]; else learned[cur+':'+v]=1; }); store.set('learned',learned); if(!all) toast('Seite geschafft! ⭐'); paintTiles(); };
   $('#mVk').onclick=()=>{ if(sel) toggleKnow(); };
-  $('#mFrom').onclick=()=>{ mpick = mpick==='from'?null:'from'; paintM(); };
-  $('#mTo').onclick=()=>{ mpick = mpick==='to'?null:'to'; paintM(); };
+  $('#mFrom').onclick=()=>{ ptClear(); mpick = mpick==='from'?null:'from'; paintM(); };
+  $('#mTo').onclick=()=>{ ptClear(); mpick = mpick==='to'?null:'to'; paintM(); };
   $('#mClr').onclick=()=>{ mpick=null; S.mode='single'; saveS(); stop(); sync(); };
   const mp=$('#mpage'); mp.onclick=mTap;
   let tx=null; mp.addEventListener('touchstart',e=>{ tx=e.touches[0].clientX; },{passive:true});
@@ -1481,6 +1489,65 @@ function applyView(){
   if(m){ renderPage(M.vp[cur+':'+(sel||1)]); }
   renderVerse(sel||1);
 }
+// ---------- Teil eines Verses üben (nur für den Moment, wird nicht gespeichert) ----------
+// PT_ = null | {a:Vers, f:erstes Wort, t:letztes Wort, pick:'f'|'t'}
+let PT_=null;
+const ptOn=()=>!!(PT_&&!PT_.pick);
+function ptMap(){ return PT_&&PT_.a===sel&&wmap.length ? wmap : null; }
+function ptPaint(){
+  app.querySelectorAll('.pw,.pof').forEach(e=>e.classList.remove('pw','pof'));
+  const box=$('#ptbar'); if(!box) return; const q=PT_;
+  app.classList.toggle('picking',!!(q&&q.pick));
+  if(q&&q.a&&q.f!=null){ const m=ptMap(), ws=useM()?mVerseWords(q.a):words; if(ws.length) ws.forEach((w,d)=>{ let inn=false; for(let i=q.f;i<=(q.pick?q.f:q.t);i++) if((useM()||!m?i:m[i])===d) inn=true; w.classList.add(inn?'pw':'pof'); }); }
+  const n=q&&q.a?sura(cur).v[q.a-1].w.length:0, de=S.disp==='de', short=!useM()&&S.mode!=='range'&&sel&&sura(cur).v[sel-1].w.length<4;
+  const key=[!q?'0':q.pick||'x',q&&q.a,q&&q.f,q&&q.t,de,short].join('|'); if(box.dataset.k===key) return; box.dataset.k=key;
+  box.innerHTML = !q ? (short?'':'<button id="ptGo">✂️ Teil üben</button>')
+    : q.pick==='f' ? '<span class="pti">Tippe auf das <b>erste</b> Wort</span><button id="ptX" aria-label="Abbrechen">✕</button>'
+    : q.pick==='t' ? '<span class="pti">Tippe auf das <b>letzte</b> Wort</span><button id="ptX" aria-label="Abbrechen">✕</button>'
+    : (q.t<n-1?'<button id="ptN">Nächstes Stück ›</button>':'')+'<button id="ptX">Ganzer Vers</button>';
+  const on=(i,f)=>{ const b=$(i); if(b) b.onclick=f; };
+  on('#ptGo',()=>{ if(de){ toast('Dafür bitte auf Arabisch oder Umschrift umstellen'); return; } stop(); mpick=null; PT_={pick:'f'}; status(); ptShow(useM()?mVerseWords(sel)[0]:$('#card')); });
+  on('#ptX',()=>{ stop(); ptClear(); });
+  on('#ptN',()=>{ stop(); const a=PT_.a, f=PT_.t+1; if(f===n-1){ PT_={a,f,t:f}; startPart(); return; } PT_={a,f,pick:'t'}; status(); const m=ptMap(), ws=useM()?mVerseWords(a):words; ptShow(ws[useM()||!m?f:m[f]]); });
+}
+function ptShow(e){ if(!e) return; const r=e.getBoundingClientRect(); if(r.top<60||r.bottom>innerHeight-60) scrollTo({top:Math.max(0,scrollY+r.top+Math.min(r.height,innerHeight*.6)/2-innerHeight/2),behavior:'smooth'}); }
+function ptClear(){ if(!PT_) return; PT_=null; status(); }
+// Tipp auf ein Wort. true = erledigt
+function ptTap(e){
+  if(!PT_) return false; const w=e.target.closest(useM()?'.mw[data-v]':'.w'); 
+  if(!w){ return !!PT_.pick; }
+  let a,d; if(useM()){ if(+w.dataset.s!==cur){ if(PT_.pick) return true; return false; } a=+w.dataset.v; d=+w.dataset.i; }
+  else { const rv=w.closest('.rv'); a=rv?+rv.dataset.a:sel; if(a<1) return !!PT_.pick; d=[...(rv||$('#verse')).querySelectorAll('.w')].indexOf(w); }
+  const m=useM()?null:vHtml(a, S.disp==='tr'?'tr':S.disp==='de'?'de':'ar').m;
+  let i0=d, i1=d; if(m){ i0=m.indexOf(d); i1=m.lastIndexOf(d); if(i0<0){ for(let x=d;x>=0&&i0<0;x--){ i0=m.indexOf(x); i1=m.lastIndexOf(x); } } }
+  const q=PT_;
+  if(q.pick==='f'){ stop(); if(sel!==a) renderVerse(a); const n=sura(cur).v[a-1].w.length; PT_={a,f:i0,pick:'t'}; if(i1===n-1&&i0===n-1){ PT_={a,f:i0,t:i1}; startPart(); } else status(); return true; }
+  if(a!==q.a){ if(q.pick){ toast('Bitte ein Wort im selben Vers antippen'); return true; } PT_=null; return false; }
+  if(q.pick==='t'){ PT_={a,f:Math.min(q.f,i0),t:Math.max(q.f,i1)}; startPart(); return true; }
+  let f=q.f,t=q.t; if(i0<f) f=i0; else if(i1>t) t=i1; else if(i0-f<=t-i1) f=i0; else t=i1; // näheres Ende wandert zum angetippten Wort
+  PT_={a,f,t}; startPart(); return true;
+}
+function startPart(){ const q=PT_; run([{a:q.a,p:[q.f,q.t]}],false); }
+// Schneidet das Stück aus der Aufnahme (Schnitt an der leisesten Stelle zwischen den Wörtern, sanft ein- und ausgeblendet)
+let CLIP=null;
+function clipOf(u,tm,f,t){
+  const key=u.length+'|'+u.slice(-60)+'|'+f+'|'+t; if(CLIP&&CLIP.key===key) return Promise.resolve(CLIP);
+  return new Promise((res,rej)=>{ if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();
+    const bin=atob(u.slice(u.indexOf(',')+1)), buf=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) buf[i]=bin.charCodeAt(i);
+    const pr=actx.decodeAudioData(buf.buffer,res,rej); if(pr&&pr.then) pr.then(res,rej); }).then(ab=>{
+    const d=ab.getChannelData(0), sr=ab.sampleRate, h=Math.round(sr*.01);
+    const cut=i=>{ // Grenze vor Wort i
+      if(i<=0) return 0; if(i>=tm.length) return d.length; const b=tm[i][0]/1000, a=Math.max(tm[i-1][1]/1000,tm[i-1][0]/1000+.08,b-.3);
+      let best=b-.03, bv=1e9; for(let x=Math.min(a,b-.04);x<=b+.02;x+=.01){ let e=0; const o=Math.max(0,Math.round(x*sr)-h); for(let k=o;k<o+2*h&&k<d.length;k+=2) e+=d[k]*d[k]; if(e<=bv*1.02){ bv=Math.min(bv,e); best=x; } } return Math.min(d.length,Math.max(0,Math.round(best*sr))); };
+    let s=cut(f), e=cut(t+1); if(f===0&&tm.length) s=Math.max(0,Math.round((tm[0][0]/1000-.15)*sr)); if(e-s<sr*.1) e=Math.min(d.length,s+Math.round(sr*.4));
+    const tail=Math.round(sr*.15), n=e-s, N=n+tail, fi=Math.round(sr*(f===0?.005:.015)), fo=Math.round(sr*(t>=tm.length-1?.02:.07)), o=new DataView(new ArrayBuffer(44+N*2)), W=(p,x)=>{ for(let i=0;i<x.length;i++) o.setUint8(p+i,x.charCodeAt(i)); };
+    W(0,'RIFF'); o.setUint32(4,36+N*2,true); W(8,'WAVEfmt '); o.setUint32(16,16,true); o.setUint16(20,1,true); o.setUint16(22,1,true); o.setUint32(24,sr,true); o.setUint32(28,sr*2,true); o.setUint16(32,2,true); o.setUint16(34,16,true); W(36,'data'); o.setUint32(40,N*2,true);
+    for(let i=0;i<n;i++){ let g=1; if(i<fi) g=i/fi; if(n-i<fo) g*=Math.sin((n-i)/fo*Math.PI/2); o.setInt16(44+i*2,Math.max(-1,Math.min(1,d[s+i]*g))*32767,true); }
+    if(CLIP) URL.revokeObjectURL(CLIP.url); const ms=s/sr*1000;
+    CLIP={key,url:URL.createObjectURL(new Blob([o.buffer],{type:'audio/wav'})),times:tm.map(x=>[x[0]-ms,x[1]-ms]),s:s/sr,e:e/sr}; return CLIP; });
+}
+// kurzer stiller Ton im Tipp selbst, damit iPhones den danach erzeugten Ausschnitt abspielen dürfen
+const HUSH='data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQgAAAAAAAAAAAAAAA==';
 // ---------- Vers anzeigen ----------
 let words=[], times=[], wmap=[];
 function vHtml(a,dm){
@@ -1493,12 +1560,13 @@ function vHtml(a,dm){
 function renderVerse(a){
   const isB = a===0;
   const s0=sura(cur), v = isB ? D.basmala : s0.v[a-1];
+  if(PT_&&PT_.a&&PT_.a!==a) PT_=null;
   if(!isB) sel=a;
   if(useM()){
     const pg=M.vp[cur+':'+(isB?1:a)]; if(pg!==mpg || !$('#mpage').firstChild) renderPage(pg);
     words=mVerseWords(a); wmap = S.disp==='de' ? v.w.map(()=>0) : words.map((_,i)=>i); times=[];
     if(isB && !words.length){ words=[]; }
-    paintTiles(); return;
+    paintTiles(); ptPaint(); return;
   }
   tpg=null;
   const dm = (S.disp==='tr'&&v.t) ? 'tr' : (S.disp==='de'&&v.d) ? 'de' : 'ar';
@@ -1519,7 +1587,7 @@ function renderVerse(a){
   }
   $('#vtag').textContent = isB ? 'Basmala' : 'Vers '+a;
   $('#card').classList.remove('peek');
-  paintTiles();
+  paintTiles(); ptPaint();
 }
 // Mitscrollen: Der aktuelle Vers steht in der Bildmitte. Ist er dafür zu lang, folgt die Mitte dem gerade gelesenen Wort.
 let fTall=false, fHand=0;
@@ -1528,11 +1596,11 @@ function centerOn(top,h){ // top: Lage im Fenster
   const vb=$('#verse'); let shift=0;
   if(vb && vb.classList.contains('rng') && !useM() && vb.scrollHeight>vb.clientHeight+2){ const br=vb.getBoundingClientRect(), t=Math.max(0,Math.min(vb.scrollHeight-vb.clientHeight, vb.scrollTop+(top-br.top)+h/2-vb.clientHeight/2)); shift=vb.scrollTop-t; if(Math.abs(shift)>1) vb.scrollTo({top:t,behavior:'smooth'}); }
   const y=Math.max(0,scrollY+top+shift+h/2-innerHeight/2); if(Math.abs(y-scrollY)>2) scrollTo({top:y,behavior:'smooth'}); }
-function followVerse(){ fTall=false; fHand=0; if(S.ascroll===false||!P) return; let el=words.length?words:[$('#card')]; const c=$('#card');
+function followVerse(){ fTall=false; fHand=0; if(S.ascroll===false||!P) return; let el=words.length?words:[$('#card')]; const c=$('#card'), pw=ptOn()?words.filter(w=>w.classList.contains('pw')):[]; if(pw.length) el=pw;
   if(!useM() && S.mode!=='range' && c && c.offsetHeight<innerHeight*.8) el=[c];
   let t=1e9,b=-1e9; el.forEach(w=>{ const r=w.getBoundingClientRect(); if(!r.height) return; t=Math.min(t,r.top); b=Math.max(b,r.bottom); }); if(b<t) return;
   const rb=!useM()&&S.mode==='range'?$('#verse').clientHeight*.9:1e9;
-  if(b-t>Math.min(innerHeight*.6,rb) && words.length){ fTall=true; const r=words[0].getBoundingClientRect(); centerOn(r.top,r.height); } else centerOn(t,b-t); }
+  if(b-t>Math.min(innerHeight*.6,rb) && words.length){ fTall=true; const r=(pw[0]||words[0]).getBoundingClientRect(); centerOn(r.top,r.height); } else centerOn(t,b-t); }
 function followWord(e){ if(!fTall||S.ascroll===false||!P||P.paused||e<0||e>=words.length||Date.now()-fHand<4000) return; const r=words[e].getBoundingClientRect(), vb=$('#verse'), box=!useM()&&S.mode==='range'&&vb?vb.getBoundingClientRect():null, m=r.top+r.height/2;
   if(Math.abs(m-innerHeight/2)>r.height*.6 || (box&&(r.top<box.top||r.bottom>box.bottom))) centerOn(r.top,r.height); }
 let raf=0, lastW=-2;
@@ -1561,6 +1629,7 @@ function tick(){
   for(let i=0;i<times.length;i++){ if(ms>=times[i][0]-60) k=i; }
   if(k>=0 && ms>times[times.length-1][1]+250) k=times.length; // fertig
   if(P && !P.ef && !P.paused && S.pause===0 && P.endT && au.currentTime>=P.endT){ P.ef=true; onEnd(); return; }
+  { const it=P&&P.q[P.i]; if(it&&it.p) k=Math.min(it.p[1],Math.max(it.p[0],k)); }
   if(k!==lastW){ lastW=k; const e = k<0 ? -1 : k>=wmap.length ? words.length : wmap[k]; words.forEach((w,i)=>{ w.classList.toggle('on',i===e); w.classList.toggle('done',i<e); }); followWord(e); }
   raf=requestAnimationFrame(tick);
 }
@@ -1604,11 +1673,11 @@ const joinsNext=(v)=>recFor(cur)==='s' && (SJOIN[cur]||[]).includes(v);
 function grp(a){ if(a<1) return [a]; let st=a, en=a; while(st>1 && joinsNext(st-1)) st--; while(joinsNext(en)) en++; const g=[]; for(let v=st;v<=en;v++) g.push(v); return g; }
 const gItems=g=>g.map((v,i)=>({a:v, j:i<g.length-1}));
 const withBasm=()=>recFor(cur)!=='t';
-function startSingle(a){
+function startSingle(a){ PT_=null;
   const g=grp(a), q=[]; if(g[0]===1 && cur!==1 && withBasm()) q.push({a:0,once:true}); q.push(...gItems(g));
   run(q, S.mode!=='range' && S.after==='next');
 }
-function startRange(from){
+function startRange(from){ PT_=null;
   let f=+$('#rf').value, t=+$('#rt').value; const q=[];
   f=grp(f)[0]; t=grp(t).slice(-1)[0];
   if(f===1 && cur!==1 && withBasm()) q.push({a:0,once:true});
@@ -1623,12 +1692,13 @@ function step(){
   if(it.a>0) store.set('last',{s:cur,a:it.a});
   const r=srcOf(recFor(cur),cur,it.a);
   if(!r.e){ const my=P; $('#status').textContent='Lädt …'; need(r).then(()=>{ if(P===my) step(); }).catch(()=>{ if(P!==my) return; const q0=my; P=null; const st=$('#status'); if(r.ext && !recAvail(r.s).length && PKF[r.s]){ st.innerHTML=`Für diese Sure ist noch kein Rezitator geladen. Wähle einen aus:<div class="pkin">${pkMiss(r.s).map(c=>`<div class="pkrow pkrr"><span>${RN[c]}</span>${pkBtn(r.s,c)}</div>`).join('')}</div>`; pkWire(st,()=>{ st.textContent=''; showSura(cur); run(q0.q,q0.cont,q0.i); }); } else st.textContent='Audio konnte nicht geladen werden.'; }); return; }
-  { const nx=P.q[P.i+1]; const na = nx ? nx.a : (P.cont && it.a>0 && it.a<sura(cur).v.length ? it.a+1 : 0); if(na){ const r2=srcOf(r.c,cur,na); const pre=()=>{ const r3=srcOf(r.c,cur,na); if(r3.e && S.pause===0){ const nu=r3.e[0], j=it.j; soundEnd(nu).then(t=>{ if(P && P.q[P.i]===it) auxPrep(nu, j?0:Math.max(t.st, (r3.e[1]&&r3.e[1].length)?r3.e[1][0][0]/1000-0.12:0, 0)); }).catch(()=>{}); } }; if(!r2.e) need(r2).then(pre).catch(()=>{}); else pre(); } }
-  const u=r.e[0]; times=r.e[1];
+  if(!it.p){ const nx=P.q[P.i+1]; const na = nx ? nx.a : (P.cont && it.a>0 && it.a<sura(cur).v.length ? it.a+1 : 0); if(na){ const r2=srcOf(r.c,cur,na); const pre=()=>{ const r3=srcOf(r.c,cur,na); if(r3.e && S.pause===0){ const nu=r3.e[0], j=it.j; soundEnd(nu).then(t=>{ if(P && P.q[P.i]===it) auxPrep(nu, j?0:Math.max(t.st, (r3.e[1]&&r3.e[1].length)?r3.e[1][0][0]/1000-0.12:0, 0)); }).catch(()=>{}); } }; if(!r2.e) need(r2).then(pre).catch(()=>{}); else pre(); } }
+  let u=r.e[0]; times=r.e[1];
+  if(it.p){ const c=it.clip; if(!c||c!==CLIP){ const my=P; clearWords(); if(!au.src||au.paused||au.ended){ try{ au.pause(); au.src=HUSH; const h=au.play(); if(h) h.catch(()=>{}); }catch(e){} } clipOf(u,times,it.p[0],it.p[1]).then(x=>{ if(P!==my) return; it.clip=x; if(!P.paused) step(); }).catch(()=>{ if(P===my){ stop(); toast('Der Ausschnitt konnte nicht abgespielt werden'); } }); status(); return; } u=c.url; times=c.times; }
   P.ef=false; P.endT=0;
   const prevJ = P.i>0 && P.q[P.i-1].j;
-  if(S.pause===0 && !it.j){ const my=P, ii=P.i; soundEnd(u).then(t=>{ if(P===my && P.i===ii) P.endT=t.en; }).catch(()=>{}); }
-  let st0 = 0; if(S.pause===0 && !prevJ){ const ws=(times&&times.length)?times[0][0]/1000-0.12:0; st0=Math.max(SRES[u]?SRES[u].st:0, ws, 0); if(SRES[u] && st0>=SRES[u].en-0.3) st0=SRES[u].st; }
+  if(S.pause===0 && !it.j && !it.p){ const my=P, ii=P.i; soundEnd(u).then(t=>{ if(P===my && P.i===ii) P.endT=t.en; }).catch(()=>{}); }
+  let st0 = 0; if(S.pause===0 && !prevJ && !it.p){ const ws=(times&&times.length)?times[0][0]/1000-0.12:0; st0=Math.max(SRES[u]?SRES[u].st:0, ws, 0); if(SRES[u] && st0>=SRES[u].en-0.3) st0=SRES[u].st; }
   if(auxU===u && aux.readyState>=2){ const o=au; au=aux; aux=o; o.pause(); auxU=''; }
   else { if(au.src!==u) au.src=u;
     const seek=()=>{ try{ au.currentTime=st0; }catch(e){} };
@@ -1639,7 +1709,7 @@ function step(){
   status();
   followVerse();
 }
-[au,aux].forEach(el=>{ el.addEventListener('ended',()=>{ if(el!==au||!P||P.ef) return; P.ef=true; onEnd(); }); el.addEventListener('play',()=>{ if(el===au&&P&&P.paused){P.paused=false; status();} }); });
+[au,aux].forEach(el=>{ el.addEventListener('ended',()=>{ if(el!==au||!P||P.ef||el.src===HUSH) return; P.ef=true; onEnd(); }); el.addEventListener('play',()=>{ if(el===au&&P&&P.paused){P.paused=false; status();} }); });
 function onEnd(){
   if(!P) return;
   cancelAnimationFrame(raf); words.forEach(w=>{w.classList.remove('on'); w.classList.add('done');});
@@ -1667,7 +1737,9 @@ function stop(){
   status();
 }
 function togglePlay(){
-  if(!P){ return S.mode==='range' ? startRange() : startSingle(sel); }
+  if(!P&&PT_&&PT_.pick) PT_=null;
+  if(!P){ return ptOn() ? startPart() : S.mode==='range' ? startRange() : startSingle(sel); }
+  if(P.paused && P.q[P.i].p && P.q[P.i].clip!==CLIP || P.paused && au.src===HUSH){ P.paused=false; step(); return; }
   if(P.paused){ P.paused=false; au.play().catch(()=>{}); raf=requestAnimationFrame(tick); }
   else { P.paused=true; clearTimeout(timer); $('#say').classList.remove('show'); au.pause(); cancelAnimationFrame(raf); }
   status();
@@ -1681,12 +1753,12 @@ function jump(d){
   if(P){ P.q=[{a}]; P.round=1; P.i=0; step(); } else { sel=a; renderVerse(a); }
 }
 function status(){
-  const st=$('#status'), pl=$('#play'); if(!st) return; paintM();
+  const st=$('#status'), pl=$('#play'); if(!st) return; paintM(); ptPaint();
   { const vb=$('#verse'); if(vb) vb.classList.toggle('playing', !!(P&&!P.paused)); }
   if(!P){ st.textContent=''; pl.textContent='▶'; return; }
   pl.textContent = P.paused ? '▶' : '⏸';
   const real=P.q.filter(x=>!x.once);
-  const head = real.length>1 ? `Vers ${real[0].a}–${real[real.length-1].a} · ` : '';
+  const head = P.q[0].p ? 'Teil von Vers '+P.q[0].a+' · ' : real.length>1 ? `Vers ${real[0].a}–${real[real.length-1].a} · ` : '';
   const dots = (P.reps>0) ? `<span class="dots">${Array.from({length:P.reps},(_,k)=>`<i class="${k<P.round?'on':''}"></i>`).join('')}</span>` : '';
   st.innerHTML = head + (P.reps===0 ? `Runde ${P.round} · ∞` : `Runde ${P.round} von ${P.reps}`) + dots;
 }
