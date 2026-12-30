@@ -1273,7 +1273,7 @@ function showSura(n){
       <div class="srow"><div class="lbl">Lernen</div><div class="chips" data-k="mode"><button class="chip" data-v="single">Einzelner Vers</button><button class="chip" data-v="range">Abschnitt</button></div></div>
       <div class="srow" id="rangeRow"><div class="lbl">Abschnitt</div>von <select id="rf">${opt(1)}</select> bis <select id="rt">${opt(Math.min(3,t))}</select>
         <div class="hint">Die Verse werden nacheinander gespielt und dann als Ganzes wiederholt – gut, um gelernte Verse zu verbinden.</div></div>
-      <div class="srow"><div class="lbl">Teil eines Verses</div><div class="chips"><button class="chip" id="ptGo">✂️ Teil üben</button></div><div class="hint">Tippe danach im Vers auf das erste und das letzte Wort. Gilt nur, bis du den Vers wechselst.</div></div>
+      <div class="srow"><div class="lbl">Teil eines Verses</div><div class="chips"><button class="chip" id="vtGo">✂️ Teil üben</button></div><div class="hint">Tippe danach im Vers auf das erste und das letzte Wort. Gilt nur, bis du den Vers wechselst.</div></div>
       <div class="srow"><div class="lbl">Wiederholungen</div><div class="chips" data-k="reps"><button class="chip" data-v="1">1×</button><button class="chip" data-v="3">3×</button><button class="chip" data-v="5">5×</button><button class="chip" data-v="0">∞</button></div>
         <div style="display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:800;color:var(--ink2)">eigene Zahl: <input id="repN" type="number" min="1" max="99" inputmode="numeric" style="max-width:90px;flex:none">×</div></div>
       <div class="srow" id="afterRow"><div class="lbl">Nach den Wiederholungen</div><div class="chips" data-k="after"><button class="chip" data-v="stop">Anhalten</button><button class="chip" data-v="next">Nächster Vers</button></div></div>
@@ -1500,7 +1500,7 @@ function ptPaint(){
   const box=$('#ptbar'); if(!box) return; const q=PT_;
   app.classList.toggle('picking',!!(q&&q.pick));
   if(q&&q.a&&q.f!=null){ const m=ptMap(), ws=useM()?mVerseWords(q.a):words; if(ws.length) ws.forEach((w,d)=>{ let inn=false; for(let i=q.f;i<=(q.pick?q.f:q.t);i++) if((useM()||!m?i:m[i])===d) inn=true; w.classList.add(inn?'pw':'pof'); }); }
-  const n=q&&q.a?sura(cur).v[q.a-1].w.length:0, go=$('#ptGo'); if(go) go.classList.toggle('on',!!q);
+  const n=q&&q.a?sura(cur).v[q.a-1].w.length:0, go=$('#vtGo'); if(go) go.classList.toggle('on',!!q);
   const key=[!q?'0':q.pick||'x',q&&q.a,q&&q.f,q&&q.t].join('|'); if(box.dataset.k===key&&(!go||go.onclick)) return; box.dataset.k=key;
   box.innerHTML = !q ? ''
     : q.pick==='f' ? '<span class="pti">Tippe auf das <b>erste</b> Wort</span><button id="ptX" aria-label="Abbrechen">✕</button>'
